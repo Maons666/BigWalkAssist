@@ -7,15 +7,15 @@ internal sealed class Settings
 {
     public readonly ConfigEntry<bool> Map, Terrain, Team, TeamLabels, Goals, Progress, Completed, Night, Movement;
     public readonly ConfigEntry<float> Radius, MapSize, Speed, Jump, Brightness;
-    public readonly ConfigEntry<KeyCode> MenuKey, MapKey, NightKey, MovementKey, PinKey;
+    public readonly ConfigEntry<KeyCode> MapKey, NightKey, MovementKey, PinKey;
     private readonly ConfigFile _file;
 
     public Settings(ConfigFile file)
     {
         _file = file;
-        Map = file.Bind("Map", "Enabled", true, "Show the minimap.");
-        Terrain = file.Bind("Map", "RenderTerrain", true, "Render a live overhead view. Disable for a lightweight radar.");
-        Radius = file.Bind("Map", "RadiusMetres", 150f, new ConfigDescription("Distance from centre to map edge.", new AcceptableValueRange<float>(30, 600)));
+        Map = file.Bind("Map", "Enabled", true, "Enable the full-screen map, opened with M. Hidden during normal gameplay.");
+        Terrain = file.Bind("Map", "RenderTerrain", true, "Render terrain only while the map is open. Disable for a lightweight radar.");
+        Radius = file.Bind("Map", "RadiusMetres", 150f, new ConfigDescription("View radius after clicking Locate Me. Opening the map always fits the entire world.", new AcceptableValueRange<float>(30, 600)));
         MapSize = file.Bind("Map", "SizePixels", 300f, new ConfigDescription("Minimap size at a 900-pixel screen height; scales with the UI.", new AcceptableValueRange<float>(220, 440)));
         Team = file.Bind("Team", "Enabled", true, "Show teammates on the map and in the nearby-player list.");
         TeamLabels = file.Bind("Team", "WorldLabels", true, "Show teammate names and distances over the game view.");
@@ -27,8 +27,8 @@ internal sealed class Settings
         Movement = file.Bind("Movement", "Enabled", false, "Modify the local player's movement tuning.");
         Speed = file.Bind("Movement", "SpeedMultiplier", 1.6f, new ConfigDescription("Walking, sprinting, crouching and swimming speed multiplier.", new AcceptableValueRange<float>(1, 3)));
         Jump = file.Bind("Movement", "JumpMultiplier", 1.5f, new ConfigDescription("Jump force multiplier, not a height multiplier.", new AcceptableValueRange<float>(1, 2.5f)));
-        MenuKey = file.Bind("Keys", "Settings", KeyCode.F6);
-        MapKey = file.Bind("Keys", "ToggleMap", KeyCode.F7);
+        MapKey = file.Bind("Keys", "ToggleMap", KeyCode.M);
+        if (MapKey.Value == KeyCode.F7) MapKey.Value = KeyCode.M;
         NightKey = file.Bind("Keys", "ToggleNightVision", KeyCode.F8);
         MovementKey = file.Bind("Keys", "ToggleMovement", KeyCode.F9);
         PinKey = file.Bind("Keys", "AddPin", KeyCode.F10);

@@ -24,3 +24,29 @@ foreach (var yaw in new[] { 0, 30, 90, 180, 270, 359 })
     }
 }
 Console.WriteLine("PASS: compass directions, camera rotation, distant-player clipping, right-click pin round trips (6 headings).");
+
+foreach (var aspect in new[] { 0.75f, 1f, 1.77778f, 2.4f })
+foreach (var yaw in new[] { 0, 37, 90, 180, 275 })
+{
+    var points = new[] { (X: -2000f, Z: -900f), (X: 3100f, Z: -900f), (X: -2000f, Z: 1700f), (X: 3100f, Z: 1700f) };
+    var view = new WorldMapView(); view.Fit(points, yaw, aspect);
+    foreach (var p in points)
+    {
+        var projected = MapMath.Project(p.X - view.X, p.Z - view.Z, yaw, view.Radius, aspect);
+        if (projected.Outside || Math.Abs(projected.X) > 0.99 || Math.Abs(projected.Y) > 0.99) throw new Exception("Full map does not contain all terrain corners.");
+        var restored = MapMath.Unproject(projected.X, projected.Y, yaw, view.Radius, aspect);
+        Near(restored.X, p.X - view.X); Near(restored.Z, p.Z - view.Z);
+    }
+    var before = MapMath.Unproject(0.42f, -0.36f, yaw, view.Radius, aspect);
+    var anchor = (X: view.X + before.X, Z: view.Z + before.Z);
+    view.ZoomAt(0.25f, 0.42f, -0.36f, yaw, aspect);
+    var after = MapMath.Unproject(0.42f, -0.36f, yaw, view.Radius, aspect);
+    Near(view.X + after.X, anchor.X); Near(view.Z + after.Z, anchor.Z);
+    view.SetSlider(1); Near(view.Radius, WorldMapView.MinimumRadius);
+    view.SetSlider(0); Near(view.Radius, view.FullRadius);
+    var center = (X: view.X, Z: view.Z);
+    view.Pan(0.3f, -0.2f, yaw, aspect); view.Pan(-0.3f, 0.2f, yaw, aspect);
+    Near(view.X, center.X); Near(view.Z, center.Z);
+    view.Locate(123, 456, 150); Near(view.X, 123); Near(view.Z, 456); Near(view.Radius, 150);
+}
+Console.WriteLine("PASS: entire-world fit, rectangular projection, cursor-anchored zoom, slider limits, reversible pan and locate-self (20 views).");

@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace BigWalk.Assist.RuntimeTests;
 
-[BepInPlugin("local.bigwalk.assist.runtime-tests", "Big Walk Assist Runtime Tests", "0.1.0")]
+[BepInPlugin("local.bigwalk.assist.runtime-tests", "Big Walk Assist Runtime Tests", Plugin.Version)]
 [BepInDependency(Plugin.Id)]
 public sealed class RuntimeTestsPlugin : BasePlugin
 {
@@ -41,6 +41,14 @@ public sealed class RuntimeProbe : MonoBehaviour
     private float _next, _baseline;
     private bool _done, _previousBackground, _seenUpdate;
     private readonly Vector3 _origin = new(20000, 0, 20000);
+    private UniversalRenderPipelineAsset? _pipeline;
+    private IntPtr[] _originalDefinitions = Array.Empty<IntPtr>(), _originalRenderers = Array.Empty<IntPtr>();
+    private string _originalFeatures = "";
+    private AssistBehaviour? _preview;
+    private WorldMarkers? _previewMarkers;
+    private System.Reflection.MethodInfo? _previewStyles;
+    private bool _arrowCaptured, _mapCaptured;
+    private int _guiFrames;
 
     public RuntimeProbe(IntPtr ptr) : base(ptr) { }
 
@@ -75,6 +83,9 @@ public sealed class RuntimeProbe : MonoBehaviour
                     File.AppendAllText(Path.Combine(Output, "trace.txt"), "Begin render fixture\n");
                     CreateTestScene();
                     _map.Tick(_origin, _view, true, 30, 0);
+                    Record("isolated_renderer", _map.Renderer.Data != null && _map.Renderer.Data.rendererFeatures.Count == 0 &&
+                        (int)_map.Renderer.Data.transparentLayerMask == 0, "Map renderer has no full-screen features or transparent weather shells.");
+                    Record("preserve_game_renderers", RenderersPreserved(true), "Existing renderer instances, definitions and feature enabled states are unchanged.");
                     File.AppendAllText(Path.Combine(Output, "trace.txt"), "Minimap initialized\n");
                     _next = Time.unscaledTime + 3;
                     break;
@@ -109,6 +120,7 @@ public sealed class RuntimeProbe : MonoBehaviour
                 default:
                     var leftovers = Resources.FindObjectsOfTypeAll<GameObject>().Count(g => g && g.name.StartsWith("BigWalkAssist."));
                     Record("cleanup", leftovers == 0, $"Owned render objects remaining: {leftovers}");
+                    Record("renderer_cleanup", RenderersPreserved(false), "Original renderer table restored after map disposal.");
                     Finish();
                     break;
             }
@@ -145,12 +157,27 @@ public sealed class RuntimeProbe : MonoBehaviour
     [HideFromIl2Cpp]
     private void CreateTestScene()
     {
+        _preview = Resources.FindObjectsOfTypeAll<AssistBehaviour>().First();
+        const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        _previewMarkers = (WorldMarkers)typeof(AssistBehaviour).GetField("_markers", fields)!.GetValue(_preview)!;
+        _previewMarkers.Goals.Add(new Marker { Id="test:reward", Name="Test reward", Detail="Locked", Position=new Vector3(400,0,500), Kind=MarkerKind.Reward, Color=WorldMarkers.Gold });
+        _previewMarkers.Goals.Add(new Marker { Id="test:loose", Name="Test loose reward", Detail="Loose", Position=new Vector3(-600,0,-400), Kind=MarkerKind.Reward, Color=WorldMarkers.Green });
+        _previewMarkers.Pins.Add(new Marker { Id="test:pin", Name="Test pin", Position=new Vector3(150,0,-300), Kind=MarkerKind.Pin, Color=WorldMarkers.Cyan });
+        _previewMarkers.Teammates.Add(new Marker { Id="test:teammate", Name="TEST teammate", Position=new Vector3(300,0,200), Kind=MarkerKind.Teammate, Color=WorldMarkers.Cyan });
+        var view = (WorldMapView)typeof(AssistBehaviour).GetField("_mapView", fields)!.GetValue(_preview)!;
+        var scale = Mathf.Clamp(Screen.height / 900f, 0.65f, 1.8f);
+        view.Fit(new[] { (X: -900f, Z: -650f), (X: 900f, Z: 650f) }, 0, (Screen.width / scale - 342) / (Screen.height / scale - 190));
+        _previewStyles = typeof(AssistBehaviour).GetMethod("EnsureStyles", fields)!;
         const int layer = 0;
         _root = new GameObject("BigWalkAssist.RuntimeTest");
         Object.DontDestroyOnLoad(_root);
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (!shader) throw new InvalidOperationException("URP Lit shader unavailable for render fixture.");
         var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.TryCast<UniversalRenderPipelineAsset>();
+        _pipeline = pipeline;
+        _originalDefinitions = pipeline!.m_RendererDataList.Select(r => r?.Pointer ?? IntPtr.Zero).ToArray();
+        _originalRenderers = pipeline.m_Renderers.Select(r => r?.Pointer ?? IntPtr.Zero).ToArray();
+        _originalFeatures = FeatureSnapshot();
         if (pipeline)
             foreach (var renderer in pipeline!.m_RendererDataList)
             {
@@ -189,6 +216,98 @@ public sealed class RuntimeProbe : MonoBehaviour
         light.cullingMask = 1 << layer;
         light.shadows = LightShadows.None;
         Record("fixture", true, "Isolated geometry at (20000,0,20000); no game world or lobby created.");
+    }
+
+    [HideFromIl2Cpp]
+    private string FeatureSnapshot() => string.Join("|", _pipeline!.m_RendererDataList.Take(_originalDefinitions.Length)
+        .SelectMany(d => d.rendererFeatures.ToArray()).Select(f => $"{f.Pointer}:{f.isActive}"));
+
+    [HideFromIl2Cpp]
+    private bool RenderersPreserved(bool attached)
+    {
+        var definitions = _pipeline!.m_RendererDataList; var renderers = _pipeline.m_Renderers;
+        return definitions.Length == _originalDefinitions.Length + (attached ? 1 : 0) && renderers.Length == definitions.Length &&
+            definitions.Take(_originalDefinitions.Length).Select(r => r?.Pointer ?? IntPtr.Zero).SequenceEqual(_originalDefinitions) &&
+            renderers.Take(_originalRenderers.Length).Select(r => r?.Pointer ?? IntPtr.Zero).SequenceEqual(_originalRenderers) && FeatureSnapshot() == _originalFeatures;
+    }
+
+    public void OnGUI()
+    {
+        if (_stage < 1 || _done || WorldManager.instance || WorldManager.localPlayerCharacter) return;
+        var matrix = GUI.matrix; var color = GUI.color;
+        try
+        {
+            if (_stage >= 3)
+            {
+                _previewStyles!.Invoke(_preview, null);
+                var scale = Mathf.Clamp(Screen.height / 900f, 0.65f, 1.8f);
+                GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1));
+                GUI.color = Color.white;
+                _preview!.DrawWorldMap(Screen.width / scale, Screen.height / scale, Vector3.zero, new Vector3(1,0,1));
+                GUI.matrix = Matrix4x4.identity;
+                GUI.Label(new Rect(32, Screen.height - 20, 600, 20), "ISOLATED UI FIXTURE - positions and teammate are simulated, not multiplayer validation.");
+                if (!_mapCaptured && Event.current.type == EventType.Repaint) { CaptureScreen("world-map.bmp"); _mapCaptured = true; }
+                return;
+            }
+            GUI.matrix = Matrix4x4.identity; GUI.color = new Color(0.035f, 0.055f, 0.065f, 1);
+            GUI.DrawTexture(new Rect(15, 160, Screen.width - 30, 470), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(30, 170, Screen.width - 60, 30), "Arrow regression: each white arrow must remain inside its square at every UI scale and heading.");
+            var scales = new[] { 0.65f, 0.8f, 1f, 1.2f, 1.8f };
+            for (var col = 0; col < scales.Length; col++)
+            {
+                var x = 70 + col * (Screen.width - 140) / 5f;
+                GUI.matrix = Matrix4x4.identity; GUI.Label(new Rect(x - 25, 205, 130, 25), $"Scale {scales[col]:0.00}");
+                for (var row = 0; row < 4; row++)
+                {
+                    var center = new Vector2(x + 38, 280 + row * 88);
+                    GUI.matrix = Matrix4x4.identity; GUI.color = new Color(0.13f, 0.22f, 0.23f, 1);
+                    GUI.DrawTexture(new Rect(center.x - 37, center.y - 37, 74, 74), Texture2D.whiteTexture);
+                    GUI.color = Color.white;
+                    GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scales[col], scales[col], 1));
+                    MinimapOverlay.DrawSelf(center / scales[col], row * 90);
+                }
+            }
+            if (!_arrowCaptured && Event.current.type == EventType.Repaint && ++_guiFrames >= 3)
+            {
+                var pixels = CaptureScreen("arrows.bmp");
+                var count = 0;
+                for (var col = 0; col < scales.Length; col++)
+                for (var row = 0; row < 4; row++)
+                {
+                    var cx = 108 + col * (Screen.width - 140) / 5f; var cy = 280 + row * 88;
+                    var white = 0;
+                    for (var y = (int)cy - 35; y <= (int)cy + 35; y++)
+                    for (var x = (int)cx - 35; x <= (int)cx + 35; x++)
+                    {
+                        var p = pixels[(Screen.height - 1 - y) * Screen.width + x];
+                        if (p.r > 0.85f && p.g > 0.85f && p.b > 0.85f) white++;
+                    }
+                    if (white > 10) count++;
+                }
+                Record("arrow_positions", count == 20, $"{count}/20 arrows detected at expected screen positions across five UI scales and four headings.");
+                _arrowCaptured = true;
+            }
+        }
+        catch (Exception ex) { if (!_errorsShown) { _errorsShown = true; Record("arrow_gui", false, ex.ToString()); } }
+        finally { GUI.matrix = matrix; GUI.color = color; }
+    }
+    private bool _errorsShown;
+
+    [HideFromIl2Cpp]
+    private Color[] CaptureScreen(string name)
+    {
+        var previous = RenderTexture.active;
+        var texture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+        try
+        {
+            RenderTexture.active = null;
+            texture.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); texture.Apply();
+            var pixels = texture.GetPixels().ToArray();
+            WriteBitmap(Path.Combine(Output, name), texture.width, texture.height, pixels);
+            return pixels;
+        }
+        finally { RenderTexture.active = previous; Object.Destroy(texture); }
     }
 
     [HideFromIl2Cpp]
@@ -265,6 +384,7 @@ public sealed class RuntimeProbe : MonoBehaviour
     [HideFromIl2Cpp]
     private void Cleanup()
     {
+        _previewMarkers?.Reset();
         _night.Dispose(); _map.Dispose();
         if (_view) _view!.targetTexture = null;
         if (_viewTexture) { _viewTexture!.Release(); Object.Destroy(_viewTexture); }

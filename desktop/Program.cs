@@ -9,8 +9,8 @@ using BigWalk.Shared;
 [assembly: AssemblyTitle("Big Walk Assist")]
 [assembly: AssemblyDescription("Big Walk 探索助手 · 独立桌面程序")]
 [assembly: AssemblyProduct("Big Walk Assist")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyFileVersion("0.3.0.0")]
 
 namespace BigWalk.Desktop
 {

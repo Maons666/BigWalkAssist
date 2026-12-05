@@ -1,0 +1,87 @@
+[
+  {
+    "name": "tuning_apply",
+    "passed": true,
+    "detail": "Production override wrote actual IL2CPP PlayerTunings fields."
+  },
+  {
+    "name": "tuning_no_compounding",
+    "passed": true,
+    "detail": "Repeated frames do not compound the multiplier."
+  },
+  {
+    "name": "tuning_restore",
+    "passed": true,
+    "detail": "All eight original parameters restored."
+  },
+  {
+    "name": "tuning_finite",
+    "passed": true,
+    "detail": "Non-finite multipliers fall back to 1."
+  },
+  {
+    "name": "tuning_limits",
+    "passed": true,
+    "detail": "Multipliers clamped to supported ranges."
+  },
+  {
+    "name": "tuning_preserve_external",
+    "passed": true,
+    "detail": "An intervening external edit survives restoration."
+  },
+  {
+    "name": "fixture",
+    "passed": true,
+    "detail": "Isolated geometry at (20000,0,20000); no game world or lobby created."
+  },
+  {
+    "name": "isolated_renderer",
+    "passed": true,
+    "detail": "Map renderer has no full-screen features or transparent weather shells."
+  },
+  {
+    "name": "preserve_game_renderers",
+    "passed": true,
+    "detail": "Existing renderer instances, definitions and feature enabled states are unchanged."
+  },
+  {
+    "name": "minimap_render",
+    "passed": true,
+    "detail": "1048576 pixels from the production minimap camera."
+  },
+  {
+    "name": "night_enable",
+    "passed": true,
+    "detail": "Production night-vision objects activated."
+  },
+  {
+    "name": "arrow_positions",
+    "passed": true,
+    "detail": "20/20 arrows detected at expected screen positions across five UI scales and four headings."
+  },
+  {
+    "name": "night_brightness",
+    "passed": true,
+    "detail": "Off=0.0170; on=0.4636"
+  },
+  {
+    "name": "feature_disable",
+    "passed": true,
+    "detail": "Both render features disabled."
+  },
+  {
+    "name": "night_restore",
+    "passed": true,
+    "detail": "Original=0.0170; restored=0.0170"
+  },
+  {
+    "name": "cleanup",
+    "passed": true,
+    "detail": "Owned render objects remaining: 0"
+  },
+  {
+    "name": "renderer_cleanup",
+    "passed": true,
+    "detail": "Original renderer table restored after map disposal."
+  }
+]

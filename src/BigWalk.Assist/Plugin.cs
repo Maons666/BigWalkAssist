@@ -18,7 +18,7 @@ public sealed class Plugin : BasePlugin
         Logger = Log;
         Options = new Settings(Config);
         _behaviour = AddComponent<AssistBehaviour>();
-        Log.LogInfo($"Big Walk Assist {Version} loaded. F6 settings / F7 map / F8 night vision / F9 movement / F10 pin.");
+        Log.LogInfo($"Big Walk Assist {Version} loaded. M world map / F8 night vision / F9 movement / F10 pin. Settings are in the desktop EXE.");
     }
 
     public override bool Unload()

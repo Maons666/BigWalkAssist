@@ -8,4 +8,6 @@ Start Big Walk and wait for `results.json` (normally under 30 seconds). An absen
 
 The probe temporarily enables background updates and restores the prior value after finishing. Close the test game and remove the test DLL and its sidecar afterwards. The release package must contain neither. Inspect the newest `BepInEx/LogOutput*.log`, since the Steam-relaunched process may use `LogOutput.1.log`.
 
-Passed results here do not establish actual player movement, world transitions, mission-state correctness, or multiplayer behaviour. Those need separate in-world acceptance.
+The 0.3.0 probe additionally checks that the private map renderer has no full-screen features or transparent weather layers, preserves all original renderer instances and feature enabled states, and restores the renderer table on disposal. It captures 20 production arrow instances at five GUI scales and four headings, reads actual framebuffer pixels to check their positions, and saves `arrows.bmp` and `world-map.bmp` for visual review. World-map preview markers and the teammate are explicitly simulated test fixtures.
+
+Passed results here do not establish actual player movement, world transitions, mission-state correctness, M-key room interaction, in-world terrain stability or multiplayer behaviour. Those need separate in-world acceptance.

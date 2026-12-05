@@ -17,7 +17,8 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     private WorldManager? _world;
     private int _worldId;
     private float _yaw;
-    private bool _menu;
+    private bool _mapOpen, _fitMap, _dragMap;
+    private readonly WorldMapView _mapView = new();
     private bool _ownsUi;
     private CursorLockMode _previousLock;
     private bool _previousVisible;
@@ -46,9 +47,12 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     public void LateUpdate()
     {
         if (_player) Run("markers", () => _markers.Tick(_player!));
+        if (_mapOpen && (!S.Map.Value || !_player)) CloseMap();
+        if (_mapOpen && _fitMap) Run("map bounds", FitWorldMap);
         Run("night vision", () => _night.Tick(_mainCamera, S.Night.Value && _player, S.Brightness.Value));
-        Run("minimap", () => _mapCamera.Tick(_player ? Position(_player!) : null, _mainCamera, S.Map.Value && S.Terrain.Value, S.Radius.Value, _yaw));
-        if (_menu)
+        Run("map terrain", () => _mapCamera.Tick(_player ? new Vector3(_mapView.X, Position(_player!).y, _mapView.Z) : null,
+            _mainCamera, _mapOpen && S.Terrain.Value, _mapView.Radius, _yaw, CurrentMapAspect()));
+        if (_mapOpen)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -62,7 +66,7 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         var id = world ? world.GetInstanceID() : 0;
         if (id != _worldId)
         {
-            CloseMenu();
+            CloseMap();
             _movement.Restore();
             _night.Dispose();
             _mapCamera.Dispose();
@@ -71,6 +75,7 @@ public sealed partial class AssistBehaviour : MonoBehaviour
             _worldId = id;
             _world = world;
             _yaw = 0;
+            _selfHeading = 0;
             if (world) _yaw = GPSTracker.ToNorth().eulerAngles.y;
             Plugin.Logger.LogInfo(world ? "World entered. Waiting for local player." : "World exited; local effects restored.");
         }
@@ -83,11 +88,10 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     private void ReadKeys()
     {
         if (!Application.isFocused) return;
-        if (Input.GetKeyDown(S.MenuKey.Value))
+        if (Input.GetKeyDown(S.MapKey.Value))
         {
-            if (_menu) CloseMenu(); else OpenMenu();
+            if (_mapOpen) CloseMap(); else OpenMap();
         }
-        if (Input.GetKeyDown(S.MapKey.Value)) { S.Map.Value = !S.Map.Value; Notify($"小地图：{OnOff(S.Map.Value)}"); }
         if (Input.GetKeyDown(S.NightKey.Value)) { S.Night.Value = !S.Night.Value; Notify($"夜视：{OnOff(S.Night.Value)}"); }
         if (Input.GetKeyDown(S.MovementKey.Value)) { S.Movement.Value = !S.Movement.Value; Notify($"移动增强：{OnOff(S.Movement.Value)}"); }
         if (Input.GetKeyDown(S.PinKey.Value) && _player)
@@ -101,31 +105,57 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     }
 
     [HideFromIl2Cpp]
-    private void OpenMenu()
+    private void OpenMap()
     {
+        if (!_player || !_world) return;
+        if (!S.Map.Value) { Notify("大地图已停用，请在桌面 EXE 中开启。"); return; }
+        if (_world!.inUI) { Notify("请先关闭游戏菜单，再按 M 打开地图。"); return; }
         _previousLock = Cursor.lockState;
         _previousVisible = Cursor.visible;
         _ownsUi = _world && !_world!.inUI;
         if (_ownsUi) WorldManager.SetToUIMode();
-        _menu = true;
+        _mapOpen = true;
+        _fitMap = true;
+        _dragMap = false;
     }
 
     [HideFromIl2Cpp]
-    private void CloseMenu()
+    private void CloseMap()
     {
-        if (!_menu) return;
-        _menu = false;
+        if (!_mapOpen) return;
+        _mapOpen = false;
+        _dragMap = false;
         if (_ownsUi && _world) WorldManager.SetToGameMode();
         Cursor.lockState = _previousLock;
         Cursor.visible = _previousVisible;
         _ownsUi = false;
-        S.Save();
+    }
+
+    [HideFromIl2Cpp]
+    private void FitWorldMap()
+    {
+        _mapView.Fit(WorldMapPoints(), _yaw, CurrentMapAspect());
+        _fitMap = false;
+    }
+
+    [HideFromIl2Cpp]
+    private IEnumerable<(float X, float Z)> WorldMapPoints()
+    {
+        if (_player) { var p = Position(_player!); yield return (p.x, p.z); }
+        foreach (var marker in _markers.Goals.Concat(_markers.Pins).Concat(_markers.Teammates)) yield return (marker.Position.x, marker.Position.z);
+        foreach (var terrain in UnityEngine.Resources.FindObjectsOfTypeAll<Terrain>())
+        {
+            if (!terrain || !terrain.gameObject.scene.IsValid() || !terrain.gameObject.scene.isLoaded || !terrain.terrainData) continue;
+            var p = terrain.transform.position; var size = terrain.terrainData.size;
+            yield return (p.x, p.z); yield return (p.x + size.x, p.z);
+            yield return (p.x, p.z + size.z); yield return (p.x + size.x, p.z + size.z);
+        }
     }
 
     public void OnDestroy()
     {
         Run("desktop close", _desktop.Dispose);
-        Run("close menu", CloseMenu);
+        Run("close map", CloseMap);
         Run("restore movement", _movement.Restore);
         Run("dispose night vision", _night.Dispose);
         Run("dispose minimap", _mapCamera.Dispose);

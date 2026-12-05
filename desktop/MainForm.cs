@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using BigWalk.Shared;
@@ -40,6 +41,8 @@ namespace BigWalk.Desktop
             model = preferences.Draft ?? new AssistOptions(); model.Normalize(); dirty = preferences.DraftPending;
             link.GamePath = preferences.GamePath;
             Text = "Big Walk Assist · 探索助手";
+            FormBorderStyle = FormBorderStyle.None;
+            Padding = new Padding(1);
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96, 96);
             ClientSize = new Size(1100, 700); MinimumSize = new Size(1000, 680);
@@ -82,8 +85,8 @@ namespace BigWalk.Desktop
             foreach (int height in new[] { 38, 38, 30, 58, 46, 48, 46, 46, 29, 140 }) side.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
             side.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             shell.Controls.Add(side, 0, 0);
-            side.Controls.Add(Label("BIG WALK", 22, true), 0, 0);
-            side.Controls.Add(Label("探索助手  /  v" + ReleaseInfo.Version, 10, false), 0, 1);
+            var brand = Label("BIG WALK", 22, true); brand.MouseDown += DragWindow; side.Controls.Add(brand, 0, 0);
+            var version = Label("探索助手  /  v" + ReleaseInfo.Version, 10, false); version.MouseDown += DragWindow; side.Controls.Add(version, 0, 1);
             side.Controls.Add(Label("游戏目录", 9, true), 0, 2);
             pathBox = new TextBox { Text = preview ? "Steam\\steamapps\\common\\Big Walk" : link.GamePath, ReadOnly = true,
                 Multiline = true, Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle, BackColor = Color.FromArgb(240, 244, 236), Margin = new Padding(0, 0, 0, 10), AccessibleName = "游戏目录" };
@@ -93,7 +96,7 @@ namespace BigWalk.Desktop
             launch = Button("从 Steam 启动", delegate { Launch(); }, false); side.Controls.Add(launch, 0, 6);
             uninstall = Button("卸载本插件", async delegate { await Deploy(true); }, false); side.Controls.Add(uninstall, 0, 7);
             installed = Label("正在检查组件…", 8.5f, false); installed.ForeColor = Muted; side.Controls.Add(installed, 0, 8);
-            var keys = Label("游戏内快捷键\n\nF6   设置面板\nF7   小地图     F8   夜视\nF9   移动增强   F10   标记", 9, false); keys.ForeColor = Muted; keys.TextAlign = ContentAlignment.TopLeft;
+            var keys = Label("游戏内快捷键\n\nM     打开 / 收起大地图\nF8   夜视     F9   移动增强\nF10   在瞄准位置打点", 9, false); keys.ForeColor = Muted; keys.TextAlign = ContentAlignment.TopLeft;
             side.Controls.Add(keys, 0, 9);
             var about = Button("使用说明与许可", delegate { About(); }, false); about.Height = 32; about.Dock = DockStyle.Bottom; side.Controls.Add(about, 0, 10);
 
@@ -101,24 +104,31 @@ namespace BigWalk.Desktop
             main.RowStyles.Add(new RowStyle(SizeType.Absolute, 42)); main.RowStyles.Add(new RowStyle(SizeType.Absolute, 55));
             main.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); main.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
             shell.Controls.Add(main, 1, 0);
-            connection = Label("准备出发", 20, true); main.Controls.Add(connection, 0, 0);
+            var heading = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Margin = Padding.Empty };
+            heading.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            heading.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 38)); heading.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 38));
+            connection = Label("准备出发", 20, true); connection.MouseDown += DragWindow; heading.Controls.Add(connection, 0, 0);
+            var minimize = Button("−", delegate { WindowState = FormWindowState.Minimized; }, false); minimize.AccessibleName = "最小化";
+            var close = Button("×", delegate { Close(); }, false); close.AccessibleName = "关闭";
+            minimize.Margin = new Padding(0, 2, 4, 5); close.Margin = new Padding(0, 2, 0, 5);
+            heading.Controls.Add(minimize, 1, 0); heading.Controls.Add(close, 2, 0); main.Controls.Add(heading, 0, 0);
             detail = Label("安装组件后启动游戏，连接状态会自动更新。", 9, false); detail.ForeColor = Muted; main.Controls.Add(detail, 0, 1);
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Margin = new Padding(0, 0, 0, 12) };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 51)); grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 49));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 42)); grid.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
             main.Controls.Add(grid, 0, 2);
 
-            FlowLayoutPanel map = Card("地图与队友", "按 F6 后可在小地图上选择目标。", new Padding(0, 0, 12, 0)); grid.Controls.Add(map.Parent, 0, 0); grid.SetRowSpan(map.Parent, 2);
-            Toggle(map, "显示小地图", () => model.Map, v => model.Map = v);
-            Toggle(map, "实时场景俯视图", () => model.Terrain, v => model.Terrain = v);
+            FlowLayoutPanel map = Card("大地图与队友", "M 打开全图，滚轮 / 滑条缩放，拖拽平移。", new Padding(0, 0, 12, 0)); grid.Controls.Add(map.Parent, 0, 0); grid.SetRowSpan(map.Parent, 2);
+            Toggle(map, "启用 M 键大地图", () => model.Map, v => model.Map = v);
+            Toggle(map, "地图地形底图", () => model.Terrain, v => model.Terrain = v);
             Toggle(map, "任务 / 奖励点", () => model.Goals, v => model.Goals = v);
             Toggle(map, "显示已收纳奖励", () => model.Completed, v => model.Completed = v);
             Toggle(map, "显示进度机关", () => model.Progress, v => model.Progress = v);
             Toggle(map, "队友实时位置", () => model.Team, v => model.Team = v);
             Toggle(map, "画面内队友姓名与距离", () => model.TeamLabels, v => model.TeamLabels = v);
-            Number(map, "地图半径  m", 30, 600, 10, 0, () => model.Radius, v => model.Radius = v);
-            Number(map, "地图尺寸", 220, 440, 10, 0, () => model.MapSize, v => model.MapSize = v);
-            Hint(map, "关闭俯视图可降低渲染开销。\n标记在离开房间后清除。");
+            Number(map, "定位自己半径  m", 30, 600, 10, 0, () => model.Radius, v => model.Radius = v);
+            Hint(map, "打开时显示全图，主视角不常驻地图。\n地图收起后停止地形渲染。");
+            Hint(map, "功能设置实时同步到游戏。\n右键地图打点；离开房间后清除。");
 
             FlowLayoutPanel night = Card("夜视", "亮度可调，关闭后恢复画面。", new Padding(0, 0, 0, 12)); grid.Controls.Add(night.Parent, 1, 0);
             Toggle(night, "开启夜视", () => model.Night, v => model.Night = v);
@@ -215,7 +225,7 @@ namespace BigWalk.Desktop
             connection.ForeColor = online ? Forest : Muted;
             detail.Text = online
                 ? "组件 v" + link.State.Version + "    队友 " + link.State.Teammates + "    已知目标 " + link.State.Goals
-                    + "\n" + (dirty ? "当前有暂存设置，应用后会同步到游戏。" : "桌面设置与游戏内 F6 面板同步。")
+                    + "\n" + (dirty ? "当前有暂存设置，应用后会同步到游戏。" : "设置实时应用。游戏内按 M 打开 / 收起大地图。")
                 : (link.Error ?? (componentCurrent ? "组件已就绪。从 Steam 启动游戏后会自动连接。" : "先安装 / 更新组件，再从 Steam 启动游戏。"));
             installed.Text = componentCurrent ? "● 组件 v" + ReleaseInfo.Version + " 已就绪" : "○ 组件尚未安装或需要更新";
             bool game = AppPaths.IsGame(link.GamePath);
@@ -297,6 +307,24 @@ namespace BigWalk.Desktop
         }
         private void Note(string text, bool error)
         { footer.Text = text; footer.ForeColor = error ? Color.FromArgb(164, 62, 43) : Forest; noticeUntil = DateTime.UtcNow.AddSeconds(7); }
+        [DllImport("user32.dll")] private static extern bool ReleaseCapture();
+        [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+        private void DragWindow(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left || preview) return;
+            ReleaseCapture(); SendMessage(Handle, 0xA1, new IntPtr(2), IntPtr.Zero);
+        }
+        protected override void WndProc(ref Message message)
+        {
+            base.WndProc(ref message);
+            if (message.Msg != 0x84 || WindowState != FormWindowState.Normal || (int)message.Result != 1) return;
+            int value = unchecked((int)(long)message.LParam);
+            Point point = PointToClient(new Point((short)(value & 0xffff), (short)((value >> 16) & 0xffff)));
+            int edge = Math.Max(5, (int)(6 * DeviceDpi / 96f));
+            bool left = point.X < edge, right = point.X >= Width - edge, top = point.Y < edge, bottom = point.Y >= Height - edge;
+            int hit = top ? (left ? 13 : right ? 14 : 12) : bottom ? (left ? 16 : right ? 17 : 15) : left ? 10 : right ? 11 : 1;
+            if (hit != 1) message.Result = new IntPtr(hit);
+        }
         private void About()
         {
             using (var dialog = new Form { Text = "使用说明与第三方许可", StartPosition = FormStartPosition.CenterParent, Size = new Size(780, 600), Font = Font })
