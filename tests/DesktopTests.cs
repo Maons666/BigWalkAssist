@@ -21,6 +21,8 @@ namespace BigWalk.Desktop
             try
             {
                 var options = new AssistOptions(); Check("default enhancements disabled", !options.Night && !options.Movement && options.Map);
+                Check("legacy options enable key markers", Json.Parse<AssistOptions>("{\"Map\":true}").Keys);
+                options.Keys = false; Check("key marker toggle serialization", !Json.Parse<AssistOptions>(Json.Serialize(options)).Keys);
                 options.Speed = 99; options.Jump = -10; options.Radius = Single.NaN; options.MapSize = Single.PositiveInfinity; options.Brightness = -1;
                 options.Normalize(); Check("finite values and limits", options.Speed == 3 && options.Jump == 1 && options.Radius == 150 && options.MapSize == 300 && options.Brightness == 0.5f);
                 string session = Guid.NewGuid().ToString("N"); DateTime now = DateTime.UtcNow;
@@ -40,6 +42,9 @@ namespace BigWalk.Desktop
                 Reject("path traversal rejected", () => Installer.InRoot(fixture, "..\\escape.txt"));
                 Reject("rooted path rejected", () => Installer.InRoot(fixture, "C:\\escape.txt"));
                 Reject("alternate stream rejected", () => Installer.InRoot(fixture, "file.txt:stream"));
+
+                if (game == "--core-only")
+                { Console.WriteLine("All " + Results.Count + " core desktop checks passed; installation checks were not run."); return 0; }
 
                 string root = Path.Combine(fixture, "game"); Directory.CreateDirectory(Path.Combine(root, @"Big Walk_Data\il2cpp_data\Metadata"));
                 File.WriteAllText(Path.Combine(root, "Big Walk.exe"), "fixture, never execute");

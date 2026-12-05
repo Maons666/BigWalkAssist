@@ -8,7 +8,7 @@ namespace BigWalk.Shared
 {
     public static class ReleaseInfo
     {
-        public const string Version = "0.3.0";
+        public const string Version = "0.3.1";
         public const int Api = 1;
         public const string PluginId = "local.bigwalk.assist";
         public const string GameHash = "DF3F2DA21746121CFA3E1936615082492AED0B4DF8D6AF14FB70D960D035C478";
@@ -16,7 +16,7 @@ namespace BigWalk.Shared
 
     public sealed class AssistOptions
     {
-        public bool Map = true, Terrain = true, Team = true, TeamLabels = true, Goals = true;
+        public bool Map = true, Terrain = true, Team = true, TeamLabels = true, Goals = true, Keys = true;
         public bool Progress, Completed, Night, Movement;
         public float Radius = 150, MapSize = 300, Speed = 1.6f, Jump = 1.5f, Brightness = 1.2f;
 

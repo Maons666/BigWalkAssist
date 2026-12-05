@@ -160,8 +160,14 @@ public sealed class RuntimeProbe : MonoBehaviour
         _preview = Resources.FindObjectsOfTypeAll<AssistBehaviour>().First();
         const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         _previewMarkers = (WorldMarkers)typeof(AssistBehaviour).GetField("_markers", fields)!.GetValue(_preview)!;
-        _previewMarkers.Goals.Add(new Marker { Id="test:reward", Name="Test reward", Detail="Locked", Position=new Vector3(400,0,500), Kind=MarkerKind.Reward, Color=WorldMarkers.Gold });
+        _previewMarkers.Goals.Add(new Marker { Id="test:reward", Name=MarkerCatalog.RewardName(101), Detail="未解锁", Position=new Vector3(400,0,500), Kind=MarkerKind.Reward, Color=WorldMarkers.Gold });
         _previewMarkers.Goals.Add(new Marker { Id="test:loose", Name="Test loose reward", Detail="Loose", Position=new Vector3(-600,0,-400), Kind=MarkerKind.Reward, Color=WorldMarkers.Green });
+        _previewMarkers.Goals.Add(new Marker { Id="test:collection", Name="红桥钥匙机关", Detail="奖励插槽 2/4 · 基座上未见钥匙", Description="放入谜题奖励部件的收纳装置。插槽占用和钥匙是否在场分别显示，未见钥匙不等于已完成。", Position=new Vector3(-350,0,400), Kind=MarkerKind.Collection, Color=WorldMarkers.Gold });
+        _previewMarkers.Goals.Add(new Marker { Id="test:station", Name="钥匙加工站 1", Position=new Vector3(-200,0,-100), Kind=MarkerKind.KeyStation, Color=WorldMarkers.Cyan });
+        _previewMarkers.Goals.Add(new Marker { Id="test:socket", Name="钥匙插槽", Position=new Vector3(700,0,-450), Kind=MarkerKind.KeySocket, Color=WorldMarkers.Cyan });
+        _previewMarkers.Goals.Add(new Marker { Id="test:key", Name="红桥钥匙", Position=new Vector3(650,0,300), Kind=MarkerKind.Key, Color=WorldMarkers.Gold });
+        _previewMarkers.Goals.Add(new Marker { Id="test:progress", Name="进度机关", Position=new Vector3(-650,0,100), Kind=MarkerKind.Progress, Color=WorldMarkers.Purple });
+        typeof(AssistBehaviour).GetField("_selected", fields)!.SetValue(_preview, "test:collection");
         _previewMarkers.Pins.Add(new Marker { Id="test:pin", Name="Test pin", Position=new Vector3(150,0,-300), Kind=MarkerKind.Pin, Color=WorldMarkers.Cyan });
         _previewMarkers.Teammates.Add(new Marker { Id="test:teammate", Name="TEST teammate", Position=new Vector3(300,0,200), Kind=MarkerKind.Teammate, Color=WorldMarkers.Cyan });
         var view = (WorldMapView)typeof(AssistBehaviour).GetField("_mapView", fields)!.GetValue(_preview)!;
@@ -246,7 +252,11 @@ public sealed class RuntimeProbe : MonoBehaviour
                 _preview!.DrawWorldMap(Screen.width / scale, Screen.height / scale, Vector3.zero, new Vector3(1,0,1));
                 GUI.matrix = Matrix4x4.identity;
                 GUI.Label(new Rect(32, Screen.height - 20, 600, 20), "ISOLATED UI FIXTURE - positions and teammate are simulated, not multiplayer validation.");
-                if (!_mapCaptured && Event.current.type == EventType.Repaint) { CaptureScreen("world-map.bmp"); _mapCaptured = true; }
+                if (!_mapCaptured && Event.current.type == EventType.Repaint)
+                {
+                    CaptureScreen("world-map.bmp"); _mapCaptured = true;
+                    Record("world_map_preview", true, "Production map with simulated reward, collection, cutter, socket, key and selected details rendered. This does not verify live-world key scanning.");
+                }
                 return;
             }
             GUI.matrix = Matrix4x4.identity; GUI.color = new Color(0.035f, 0.055f, 0.065f, 1);

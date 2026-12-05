@@ -5,7 +5,7 @@ namespace BigWalk.Assist;
 
 internal sealed class Settings
 {
-    public readonly ConfigEntry<bool> Map, Terrain, Team, TeamLabels, Goals, Progress, Completed, Night, Movement;
+    public readonly ConfigEntry<bool> Map, Terrain, Team, TeamLabels, Goals, Keys, Progress, Completed, Night, Movement;
     public readonly ConfigEntry<float> Radius, MapSize, Speed, Jump, Brightness;
     public readonly ConfigEntry<KeyCode> MapKey, NightKey, MovementKey, PinKey;
     private readonly ConfigFile _file;
@@ -20,6 +20,7 @@ internal sealed class Settings
         Team = file.Bind("Team", "Enabled", true, "Show teammates on the map and in the nearby-player list.");
         TeamLabels = file.Bind("Team", "WorldLabels", true, "Show teammate names and distances over the game view.");
         Goals = file.Bind("Goals", "RewardLocations", true, "Show reward/challenge locations from the game's own coordinate data.");
+        Keys = file.Bind("Goals", "KeyMechanisms", true, "Show reward collection sites, large keys, key cutting stations and key locks.");
         Progress = file.Bind("Goals", "ProgressMachines", false, "Also show loaded progress machines; these are individual puzzle steps.");
         Completed = file.Bind("Goals", "ShowStashedRewards", false, "Include rewards already stashed.");
         Night = file.Bind("NightVision", "Enabled", false, "Local fill light and exposure adjustment.");
@@ -39,7 +40,7 @@ internal sealed class Settings
     public BigWalk.Shared.AssistOptions Snapshot() => new()
     {
         Map = Map.Value, Terrain = Terrain.Value, Team = Team.Value, TeamLabels = TeamLabels.Value,
-        Goals = Goals.Value, Progress = Progress.Value, Completed = Completed.Value,
+        Goals = Goals.Value, Keys = Keys.Value, Progress = Progress.Value, Completed = Completed.Value,
         Night = Night.Value, Movement = Movement.Value, Radius = Radius.Value, MapSize = MapSize.Value,
         Speed = Speed.Value, Jump = Jump.Value, Brightness = Brightness.Value
     };
@@ -52,7 +53,7 @@ internal sealed class Settings
         try
         {
             Map.Value = options.Map; Terrain.Value = options.Terrain; Team.Value = options.Team;
-            TeamLabels.Value = options.TeamLabels; Goals.Value = options.Goals; Progress.Value = options.Progress;
+            TeamLabels.Value = options.TeamLabels; Goals.Value = options.Goals; Keys.Value = options.Keys; Progress.Value = options.Progress;
             Completed.Value = options.Completed; Night.Value = options.Night; Movement.Value = options.Movement;
             Radius.Value = options.Radius; MapSize.Value = options.MapSize; Speed.Value = options.Speed;
             Jump.Value = options.Jump; Brightness.Value = options.Brightness;

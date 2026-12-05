@@ -3,13 +3,12 @@ using Object = UnityEngine.Object;
 
 namespace BigWalk.Assist;
 
-internal enum MarkerKind { Teammate, Reward, Progress, Pin }
-
 internal sealed class Marker
 {
     public string Id = "";
     public string Name = "";
     public string Detail = "";
+    public string Description = "";
     public Vector3 Position;
     public Color Color;
     public MarkerKind Kind;
@@ -20,6 +19,7 @@ internal sealed class WorldMarkers
 {
     private readonly Dictionary<int, Vector3> _locations = new();
     private readonly Dictionary<int, string> _names = new();
+    private readonly UnlockMarkers _unlocks = new();
     private RewardGourd[] _rewards = Array.Empty<RewardGourd>();
     private GourdFlag[] _flags = Array.Empty<GourdFlag>();
     private ProgressTracker[] _progress = Array.Empty<ProgressTracker>();
@@ -80,18 +80,19 @@ internal sealed class WorldMarkers
                 var item = data.gourdListings[i];
                 var key = (int)item.saveablePropName;
                 _locations[key] = item.position;
-                _names[key] = $"{(item.isVariantChallenge ? "挑战奖励" : "奖励点")} {key}";
+                _names[key] = MarkerCatalog.RewardName(key, item.isVariantChallenge);
             }
         }
         _rewards = Resources.FindObjectsOfTypeAll<RewardGourd>().Where(InScene).ToArray();
         _flags = Resources.FindObjectsOfTypeAll<GourdFlag>().Where(InScene).ToArray();
         _progress = Resources.FindObjectsOfTypeAll<ProgressTracker>().Where(InScene).ToArray();
+        _unlocks.Scan();
         foreach (var reward in _rewards)
         {
             if (!reward.prop) continue;
             var key = (int)reward.prop.saveablePropName;
             if (!_locations.ContainsKey(key)) _locations[key] = reward.GetMapPosition();
-            if (!_names.ContainsKey(key)) _names[key] = $"{(reward.isVariantChallenge ? "挑战奖励" : "奖励点")} {key}";
+            if (!_names.ContainsKey(key)) _names[key] = MarkerCatalog.RewardName(key, reward.isVariantChallenge);
         }
         if (_lastCount != _locations.Count)
         {
@@ -131,8 +132,8 @@ internal sealed class WorldMarkers
                     _ => ("状态未知", color, false)
                 };
             }
-            Goals.Add(new Marker { Id = $"reward:{pair.Key}", Name = _names.GetValueOrDefault(pair.Key, $"奖励点 {pair.Key}"),
-                Detail = detail, Position = pair.Value, Color = color, Kind = MarkerKind.Reward, Completed = completed });
+            Goals.Add(new Marker { Id = $"reward:{pair.Key}", Name = _names.GetValueOrDefault(pair.Key, MarkerCatalog.RewardName(pair.Key)),
+                Detail = detail, Description = "谜题奖励物 / 控制面板部件。颜色表示奖励状态，并不表示不同的机关种类。", Position = pair.Value, Color = color, Kind = MarkerKind.Reward, Completed = completed });
         }
         foreach (var tracker in _progress)
         {
@@ -142,9 +143,11 @@ internal sealed class WorldMarkers
             {
                 Id = $"progress:{tracker.GetInstanceID()}", Name = "进度机关", Position = tracker.transform.position,
                 Detail = $"{count}/{tracker.requiredIncrements}", Kind = MarkerKind.Progress,
+                Description = "需要累计完成指定次数或步骤的计数机关。这里只识别进度计数器，不包含所有谜题装置。",
                 Completed = count >= tracker.requiredIncrements, Color = Purple
             });
         }
+        Goals.AddRange(_unlocks.Read());
     }
 
     private static bool InScene(Component component) => component && component.gameObject.scene.IsValid() && component.gameObject.scene.isLoaded;
@@ -161,6 +164,7 @@ internal sealed class WorldMarkers
     public void Reset()
     {
         Teammates.Clear(); Goals.Clear(); Pins.Clear(); _locations.Clear(); _names.Clear();
+        _unlocks.Reset();
         _rewards = Array.Empty<RewardGourd>(); _flags = Array.Empty<GourdFlag>();
         _progress = Array.Empty<ProgressTracker>(); _nextScan = _nextGoals = 0; _lastCount = -1;
     }

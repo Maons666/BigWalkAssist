@@ -3,4 +3,5 @@
     <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup><Compile Include="../../src/BigWalk.Assist/MapMath.cs" Link="MapMath.cs" /><Compile Include="../../src/BigWalk.Assist/WorldMapView.cs" Link="WorldMapView.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../src/BigWalk.Assist/MarkerCatalog.cs" Link="MarkerCatalog.cs" /></ItemGroup>
 </Project>

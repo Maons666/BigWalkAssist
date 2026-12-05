@@ -1,9 +1,9 @@
 [CmdletBinding()]
-param([string]$GamePath)
+param([string]$GamePath, [switch]$CoreOnly)
 . "$PSScriptRoot\..\scripts\Common.ps1"
 $projectRoot = Split-Path $PSScriptRoot -Parent
-$game = Get-BigWalkPath $GamePath
-Assert-BigWalkClosed
+$game = ''
+if (-not $CoreOnly) { $game = Get-BigWalkPath $GamePath; Assert-BigWalkClosed }
 $releaseVersion = [regex]::Match((Get-Content -LiteralPath (Join-Path $projectRoot 'shared\DesktopProtocol.cs') -Raw -Encoding UTF8), 'const string Version = "([0-9.]+)"').Groups[1].Value
 $frameworkPath = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $buildRoot = Join-Path $projectRoot '.local\desktop-build'
@@ -20,6 +20,6 @@ $compiler = Get-ChildItem -LiteralPath (Join-Path $projectRoot '.tools\dotnet\sd
 & (Join-Path $projectRoot '.tools\dotnet\dotnet.exe') (Join-Path $compiler.FullName 'Roslyn\bincore\csc.dll') @arguments
 if ($LASTEXITCODE -ne 0) { throw 'Desktop tests did not compile.' }
 $fixture = Join-Path $projectRoot ('.local\desktop-test-' + [guid]::NewGuid().ToString('N'))
-& $testExe $fixture $game
+if ($CoreOnly) { & $testExe $fixture '--core-only' } else { & $testExe $fixture $game }
 if ($LASTEXITCODE -ne 0) { throw "Desktop checks failed. Evidence: $fixture" }
 Write-Host "Evidence: $fixture"

@@ -8,7 +8,8 @@ namespace BigWalk.Assist;
 public sealed partial class AssistBehaviour
 {
     private Font? _font;
-    private GUIStyle? _label, _small, _title, _button, _marker;
+    private GUIStyle? _label, _small, _wrapped, _title, _button, _marker;
+    private readonly List<(Rect Bounds, Marker Marker)> _mapHits = new();
     private float _selfHeading;
     private static readonly Color Panel = new(0.035f, 0.055f, 0.065f, 0.98f);
     private static readonly Color Muted = new(0.64f, 0.72f, 0.74f);
@@ -60,6 +61,7 @@ public sealed partial class AssistBehaviour
         _label = new GUIStyle(GUI.skin.label) { font = _font, fontSize = 16, richText = false, clipping = TextClipping.Clip };
         _label.normal.textColor = Ink;
         _small = new GUIStyle(_label) { fontSize = 13 };
+        _wrapped = new GUIStyle(_small) { wordWrap = true };
         _title = new GUIStyle(_label) { fontSize = 25, fontStyle = FontStyle.Bold };
         _button = new GUIStyle(GUI.skin.button) { font = _font, fontSize = 14, richText = false };
         _marker = new GUIStyle(_label) { alignment = TextAnchor.MiddleCenter, fontSize = 19 };
@@ -68,6 +70,7 @@ public sealed partial class AssistBehaviour
     [HideFromIl2Cpp]
     internal void DrawWorldMap(float width, float height, Vector3 position, Vector3 forward)
     {
+        _mapHits.Clear();
         Fill(new Rect(0, 0, width, height), new Color(0.01f, 0.02f, 0.025f, 0.88f));
         Fill(new Rect(22, 22, width - 44, height - 44), Panel);
         Text(new Rect(40, 37, 360, 40), "BIG WALK / 大地图", Ink, _title);
@@ -98,23 +101,28 @@ public sealed partial class AssistBehaviour
         Text(new Rect(map.xMax - 25, map.center.y - 12, 24, 24), "E", Ink);
 
         var sidebar = new Rect(map.xMax + 22, map.y, 238, map.height);
-        Text(new Rect(sidebar.x, sidebar.y, sidebar.width, 28), "地图图例", Ink);
+        Text(new Rect(sidebar.x, sidebar.y, sidebar.width, 28), "图例 · 符号表示类型", Ink);
         var y = sidebar.y + 36;
-        foreach (var item in new[] { ("△  自己 / 视线方向", Ink), ("◆  未解锁奖励", WorldMarkers.Gold), ("◆  待收取奖励", WorldMarkers.Green),
-            ("◆  隐藏奖励 / 进度机关", WorldMarkers.Purple), ("◆  状态未知", Muted), ("+  自定义标记", WorldMarkers.Cyan) })
-        { Text(new Rect(sidebar.x, y, sidebar.width, 25), item.Item1, item.Item2, _small); y += 27; }
+        foreach (var item in new[] { ("△  自己 / 视线    ●  队友", Ink), ("◆  谜题奖励部件", Ink), ("◇  进度计数机关", WorldMarkers.Purple),
+            ("台  收纳台 / 钥匙基座", WorldMarkers.Gold), ("剪  钥匙加工站", WorldMarkers.Cyan), ("锁  钥匙插槽 / 解锁目标", WorldMarkers.Cyan),
+            ("钥  可移动的大型钥匙", WorldMarkers.Gold), ("+  自定义标记", WorldMarkers.Cyan) })
+        { Text(new Rect(sidebar.x, y, sidebar.width, 24), item.Item1, item.Item2, _small); y += 24; }
+        Text(new Rect(sidebar.x, y + 5, sidebar.width, 64), "奖励颜色：金=未解锁，绿=待收取\n紫=隐藏，灰=未知，暗绿=已收纳", Muted, _wrapped); y += 70;
         var selected = goals.Concat(_markers.Pins).Concat(_markers.Teammates).FirstOrDefault(m => m.Id == _selected);
         y += 18;
         if (selected != null)
         {
-            Text(new Rect(sidebar.x, y, sidebar.width, 26), "追踪  " + selected.Name, selected.Color); y += 29;
-            Text(new Rect(sidebar.x, y, sidebar.width, 24), $"{selected.Detail} · 距你 {Vector3.Distance(position, selected.Position):0} m", Muted, _small); y += 40;
+            Text(new Rect(sidebar.x, y, sidebar.width, 42), selected.Name, selected.Color, _wrapped); y += 42;
+            Text(new Rect(sidebar.x, y, sidebar.width, 42), MarkerCatalog.Category(selected.Kind) + $" · {Vector3.Distance(position, selected.Position):0} m", Muted, _wrapped); y += 42;
+            Text(new Rect(sidebar.x, y, sidebar.width, 42), selected.Detail, Ink, _wrapped); y += 42;
+            Text(new Rect(sidebar.x, y, sidebar.width, 74), selected.Description, Muted, _wrapped); y += 78;
         }
         if (S.Team.Value)
         {
             Text(new Rect(sidebar.x, y, sidebar.width, 26), $"队友  {_markers.Teammates.Count}", Ink); y += 30;
             if (_markers.Teammates.Count == 0) Text(new Rect(sidebar.x, y, sidebar.width, 45), "当前没有队友\n联机后在这里显示位置与距离", Muted, _small);
-            foreach (var teammate in _markers.Teammates.OrderBy(m => (m.Position - position).sqrMagnitude).Take(8))
+            var teamRows = Mathf.Max(0, Mathf.Min(8, Mathf.FloorToInt((sidebar.yMax - y) / 33)));
+            foreach (var teammate in _markers.Teammates.OrderBy(m => (m.Position - position).sqrMagnitude).Take(teamRows))
             {
                 if (GUI.Button(new Rect(sidebar.x, y, sidebar.width, 28), $"{teammate.Name} · {Vector3.Distance(position, teammate.Position):0} m", _button)) _selected = teammate.Id;
                 y += 33;
@@ -124,7 +132,7 @@ public sealed partial class AssistBehaviour
         Text(new Rect(map.x, sliderY - 4, 194, 27), $"缩放 {_mapView.Zoom:0.0}× · {_mapView.Radius:0} m", Ink, _small);
         var zoom = GUI.HorizontalSlider(new Rect(map.x + 200, sliderY + 3, map.width - 205, 20), _mapView.Slider, 0, 1);
         if (Math.Abs(zoom - _mapView.Slider) > 0.001f) _mapView.SetSlider(zoom);
-        Text(new Rect(map.x, sliderY + 26, map.width, 26), "滚轮 / 滑条缩放 · 拖拽平移 · 左键追踪 · 右键打点 · 功能设置在桌面 EXE", Muted, _small);
+        Text(new Rect(map.x, sliderY + 26, map.width, 26), "滚轮 / 滑条缩放 · 拖拽平移 · 左键查看（重叠点重复点击切换）· 右键打点", Muted, _small);
         HandleMapInput(map, origin);
     }
 
@@ -143,7 +151,17 @@ public sealed partial class AssistBehaviour
             if (Physics.Raycast(point + Vector3.up * 5000, Vector3.down, out RaycastHit hit, 10000, -1, QueryTriggerInteraction.Ignore)) point = hit.point;
             _selected = _markers.AddPin(point).Id; ev.Use();
         }
-        else if (inside && ev.type == EventType.MouseDown && (ev.button == 0 || ev.button == 2)) { _dragMap = true; ev.Use(); }
+        else if (inside && ev.type == EventType.MouseDown && (ev.button == 0 || ev.button == 2))
+        {
+            var hits = ev.button == 0 ? _mapHits.Where(h => h.Bounds.Contains(ev.mousePosition)).Select(h => h.Marker).ToList() : new List<Marker>();
+            if (hits.Count > 0)
+            {
+                var current = hits.FindIndex(m => m.Id == _selected);
+                _selected = hits[current < 0 ? hits.Count - 1 : (current + 1) % hits.Count].Id; _dragMap = false;
+            }
+            else _dragMap = true;
+            ev.Use();
+        }
         else if (_dragMap && ev.type == EventType.MouseDrag)
         { _mapView.Pan(-ev.delta.x / (map.width / 2), -ev.delta.y / (map.height / 2), _yaw, aspect); ev.Use(); }
         else if (ev.type == EventType.MouseUp) _dragMap = false;
@@ -153,7 +171,8 @@ public sealed partial class AssistBehaviour
     private IEnumerable<Marker> VisibleGoals()
     {
         foreach (var marker in _markers.Goals)
-            if ((marker.Kind == MarkerKind.Reward ? S.Goals.Value : S.Progress.Value) && (!marker.Completed || S.Completed.Value)) yield return marker;
+            if ((marker.Kind switch { MarkerKind.Reward => S.Goals.Value, MarkerKind.Progress => S.Progress.Value, _ => S.Keys.Value }) &&
+                (!marker.Completed || S.Completed.Value)) yield return marker;
     }
 
     [HideFromIl2Cpp]
@@ -172,10 +191,11 @@ public sealed partial class AssistBehaviour
         if (outside && !showOutside && marker.Id != _selected) return;
         var r = new Rect(center.x - 11, center.y - 11, 22, 22);
         if (marker.Id == _selected) Fill(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(1, 1, 1, 0.3f));
-        var symbol = marker.Kind == MarkerKind.Teammate ? "●" : marker.Kind == MarkerKind.Pin ? "+" : "◆";
+        var symbol = MarkerCatalog.Symbol(marker.Kind);
         GUI.color = marker.Color;
-        if (GUI.Button(r, new GUIContent(symbol, marker.Name + " · " + marker.Detail), _marker)) _selected = marker.Id;
+        GUI.Label(r, new GUIContent(symbol, marker.Name + " · " + marker.Detail), _marker);
         GUI.color = Color.white;
+        _mapHits.Add((r, marker));
     }
 
     [HideFromIl2Cpp]

@@ -50,3 +50,12 @@ foreach (var yaw in new[] { 0, 37, 90, 180, 275 })
     view.Locate(123, 456, 150); Near(view.X, 123); Near(view.Z, 456); Near(view.Radius, 150);
 }
 Console.WriteLine("PASS: entire-world fit, rectangular projection, cursor-anchored zoom, slider limits, reversible pan and locate-self (20 views).");
+
+if (!MarkerCatalog.RewardName(101).Contains("高处按钮") || !MarkerCatalog.RewardName(108).Contains("同步按钮") ||
+    !MarkerCatalog.RewardName(112).Contains("插板") || !MarkerCatalog.RewardName(116).Contains("望远镜")) throw new Exception("Intro puzzle labels lost their meaning.");
+if (MarkerCatalog.IsKeyGroup(19) || MarkerCatalog.IsKeyGroup(33) || !MarkerCatalog.IsKeyGroup(32) || !MarkerCatalog.IsKeyGroup(36)) throw new Exception("Reward props must not be classified as key slots.");
+if (!MarkerCatalog.IsKeyBase(210) || MarkerCatalog.IsKeyBase(211) || !MarkerCatalog.KeyBaseName(210).Contains("红桥")) throw new Exception("Red bridge key base classification failed.");
+if (MarkerCatalog.CollectorGroup("monoumentIntroSlot3") != "monoumentIntro" || MarkerCatalog.CollectorGroup("bigKeyPlinthIntro") != null) throw new Exception("Collection slots must group independently from key bases.");
+if (MarkerCatalog.Symbol(MarkerKind.Progress) == MarkerCatalog.Symbol(MarkerKind.Reward)) throw new Exception("Progress machinery must have a distinct symbol.");
+if (!MarkerCatalog.RewardName(999999).Contains("#999999")) throw new Exception("Unknown puzzles must keep an explicit unidentified fallback.");
+Console.WriteLine("PASS: readable intro reward names, key-vs-reward filtering, red bridge base, collection grouping and distinct type symbols.");

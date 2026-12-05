@@ -121,9 +121,10 @@ namespace BigWalk.Desktop
             FlowLayoutPanel map = Card("大地图与队友", "M 打开全图，滚轮 / 滑条缩放，拖拽平移。", new Padding(0, 0, 12, 0)); grid.Controls.Add(map.Parent, 0, 0); grid.SetRowSpan(map.Parent, 2);
             Toggle(map, "启用 M 键大地图", () => model.Map, v => model.Map = v);
             Toggle(map, "地图地形底图", () => model.Terrain, v => model.Terrain = v);
-            Toggle(map, "任务 / 奖励点", () => model.Goals, v => model.Goals = v);
+            Toggle(map, "谜题奖励部件", () => model.Goals, v => model.Goals = v);
+            Toggle(map, "钥匙 / 收纳台 / 解锁机关", () => model.Keys, v => model.Keys = v);
             Toggle(map, "显示已收纳奖励", () => model.Completed, v => model.Completed = v);
-            Toggle(map, "显示进度机关", () => model.Progress, v => model.Progress = v);
+            Toggle(map, "进度计数机关（额外）", () => model.Progress, v => model.Progress = v);
             Toggle(map, "队友实时位置", () => model.Team, v => model.Team = v);
             Toggle(map, "画面内队友姓名与距离", () => model.TeamLabels, v => model.TeamLabels = v);
             Number(map, "定位自己半径  m", 30, 600, 10, 0, () => model.Radius, v => model.Radius = v);
