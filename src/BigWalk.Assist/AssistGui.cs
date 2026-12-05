@@ -75,7 +75,7 @@ public sealed partial class AssistBehaviour
         Text(new Rect(40, 37, 360, 40), "BIG WALK / 大地图", Ink, _title);
         if (GUI.Button(new Rect(width - 384, 40, 100, 32), "显示全图", _button)) FitWorldMap();
         if (GUI.Button(new Rect(width - 272, 40, 100, 32), "定位自己", _button))
-        { _mapView.Locate(position.x, position.z, S.Radius.Value); }
+        { _mapView.Locate(position.x, position.z); }
         if (GUI.Button(new Rect(width - 160, 40, 120, 32), $"{S.MapKey.Value}  收起地图", _button)) { CloseMap(); return; }
         var map = MapRect(width, height);
         Fill(map, new Color(0.08f, 0.13f, 0.14f));
@@ -114,7 +114,7 @@ public sealed partial class AssistBehaviour
             _mapIcons.Draw(new Rect(sidebar.x, y + 2, 24, 24), item.Item1, item.Item3);
             Text(new Rect(sidebar.x + 30, y + 3, sidebar.width - 30, 24), item.Item2, item.Item3, _small); y += 28;
         }
-        Text(new Rect(sidebar.x, y + 5, sidebar.width, 64), "奖励颜色：金=未解锁，绿=待收取\n紫=隐藏，灰=未知，暗绿=已收纳", Muted, _wrapped); y += 70;
+        Text(new Rect(sidebar.x, y + 5, sidebar.width, 64), "奖励颜色：金=未解锁，绿=已解锁\n紫=隐藏，灰=未知，暗绿=已收纳", Muted, _wrapped); y += 70;
         var selected = goals.Concat(_markers.Pins).Concat(_markers.Teammates).FirstOrDefault(m => m.Id == _selected);
         y += 18;
         if (selected != null)

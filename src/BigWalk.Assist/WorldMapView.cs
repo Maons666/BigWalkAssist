@@ -8,8 +8,16 @@ internal sealed class WorldMapView
     internal float Z { get; private set; }
     internal float Radius { get; private set; } = 600;
     internal float FullRadius { get; private set; } = 600;
+    internal bool HasView { get; private set; }
     internal float Zoom => Math.Max(1, FullRadius / Radius);
     internal float Slider => FullRadius <= MinimumRadius ? 0 : MathF.Log(FullRadius / Radius) / MathF.Log(FullRadius / MinimumRadius);
+
+    // A view belongs to the current room only. Closing the map does not change it.
+    internal void Open(IEnumerable<(float X, float Z)> points, float yaw, float aspect)
+    { if (!HasView) Fit(points, yaw, aspect); }
+
+    internal void Reset()
+    { X = Z = 0; Radius = FullRadius = 600; HasView = false; }
 
     internal void Fit(IEnumerable<(float X, float Z)> points, float yaw, float aspect)
     {
@@ -26,10 +34,11 @@ internal sealed class WorldMapView
         var center = MapMath.Unproject((minX + maxX) / 2, -(minZ + maxZ) / 2, yaw, 1);
         X = center.X; Z = center.Z;
         FullRadius = Radius = Math.Max(100, Math.Max((maxZ - minZ) / 2, (maxX - minX) / (2 * Math.Max(0.1f, aspect))) * 1.08f + 20);
+        HasView = true;
     }
 
     internal void SetSlider(float value) => Radius = FullRadius / MathF.Pow(Math.Max(1, FullRadius / MinimumRadius), Math.Clamp(value, 0, 1));
-    internal void Locate(float x, float z, float radius) { X = x; Z = z; Radius = Math.Clamp(radius, MinimumRadius, FullRadius); }
+    internal void Locate(float x, float z) { X = x; Z = z; }
     internal void Pan(float normalizedX, float normalizedY, float yaw, float aspect)
     {
         var offset = MapMath.Unproject(normalizedX, normalizedY, yaw, Radius, aspect);

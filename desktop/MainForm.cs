@@ -118,7 +118,7 @@ namespace BigWalk.Desktop
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 42)); grid.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
             main.Controls.Add(grid, 0, 2);
 
-            FlowLayoutPanel map = Card("大地图与队友", "M 打开全图，滚轮 / 滑条缩放，拖拽平移。", new Padding(0, 0, 12, 0)); grid.Controls.Add(map.Parent, 0, 0); grid.SetRowSpan(map.Parent, 2);
+            FlowLayoutPanel map = Card("大地图与队友", "M 打开地图，滚轮 / 滑条缩放，拖拽平移。", new Padding(0, 0, 12, 0)); grid.Controls.Add(map.Parent, 0, 0); grid.SetRowSpan(map.Parent, 2);
             Toggle(map, "启用 M 键大地图", () => model.Map, v => model.Map = v);
             Toggle(map, "地图地形底图", () => model.Terrain, v => model.Terrain = v);
             Toggle(map, "谜题奖励部件", () => model.Goals, v => model.Goals = v);
@@ -127,8 +127,7 @@ namespace BigWalk.Desktop
             Toggle(map, "进度计数机关（额外）", () => model.Progress, v => model.Progress = v);
             Toggle(map, "队友实时位置", () => model.Team, v => model.Team = v);
             Toggle(map, "画面内队友姓名与距离", () => model.TeamLabels, v => model.TeamLabels = v);
-            Number(map, "定位自己半径  m", 30, 600, 10, 0, () => model.Radius, v => model.Radius = v);
-            Hint(map, "打开时显示全图，主视角不常驻地图。\n地图收起后停止地形渲染。");
+            Hint(map, "同一房间记忆位置与缩放，退出房间后清除。\n定位自己只平移，显示全图可复位。");
             Hint(map, "功能设置实时同步到游戏。\n右键地图打点；离开房间后清除。");
 
             FlowLayoutPanel night = Card("夜视", "亮度可调，关闭后恢复画面。", new Padding(0, 0, 0, 12)); grid.Controls.Add(night.Parent, 1, 0);

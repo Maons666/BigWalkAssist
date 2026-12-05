@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>BigWalk.Assist</AssemblyName>
-    <Version>0.3.2</Version>
+    <Version>0.3.3</Version>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <BepInExCore Condition="'$(BepInExCore)' == ''">../../.tools/bepinex/BepInEx/core</BepInExCore>
     <InteropPath Condition="'$(InteropPath)' == ''">../../.local/interop</InteropPath>

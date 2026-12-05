@@ -126,7 +126,7 @@ internal sealed class WorldMarkers
                 (detail, color, completed) = state switch
                 {
                     GourdFlag.GourdState.Locked => ("未解锁", Gold, false),
-                    GourdFlag.GourdState.Loose => ("待收取", Green, false),
+                    GourdFlag.GourdState.Loose => ("已解锁，未收纳（可拿取或搬运）", Green, false),
                     GourdFlag.GourdState.Stashed => ("已收纳", new Color(0.4f, 0.5f, 0.48f), true),
                     GourdFlag.GourdState.Hidden => ("隐藏奖励", Purple, false),
                     _ => ("状态未知", color, false)

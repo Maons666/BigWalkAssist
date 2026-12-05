@@ -15,7 +15,7 @@ internal sealed class Settings
         _file = file;
         Map = file.Bind("Map", "Enabled", true, "Enable the full-screen map, opened with M. Hidden during normal gameplay.");
         Terrain = file.Bind("Map", "RenderTerrain", true, "Render terrain only while the map is open. Disable for a lightweight radar.");
-        Radius = file.Bind("Map", "RadiusMetres", 150f, new ConfigDescription("View radius after clicking Locate Me. Opening the map always fits the entire world.", new AcceptableValueRange<float>(30, 600)));
+        Radius = file.Bind("Map", "RadiusMetres", 150f, new ConfigDescription("Legacy radius retained for configuration compatibility. Locate Me now moves the center without changing zoom.", new AcceptableValueRange<float>(30, 600)));
         MapSize = file.Bind("Map", "SizePixels", 300f, new ConfigDescription("Minimap size at a 900-pixel screen height; scales with the UI.", new AcceptableValueRange<float>(220, 440)));
         Team = file.Bind("Team", "Enabled", true, "Show teammates on the map and in the nearby-player list.");
         TeamLabels = file.Bind("Team", "WorldLabels", true, "Show teammate names and distances over the game view.");

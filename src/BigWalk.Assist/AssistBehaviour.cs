@@ -18,7 +18,7 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     private WorldManager? _world;
     private int _worldId;
     private float _yaw;
-    private bool _mapOpen, _fitMap, _dragMap;
+    private bool _mapOpen, _prepareMap, _dragMap;
     private readonly WorldMapView _mapView = new();
     private bool _ownsUi;
     private CursorLockMode _previousLock;
@@ -49,7 +49,7 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     {
         if (_player) Run("markers", () => _markers.Tick(_player!));
         if (_mapOpen && (!S.Map.Value || !_player)) CloseMap();
-        if (_mapOpen && _fitMap) Run("map bounds", FitWorldMap);
+        if (_mapOpen && _prepareMap) Run("map view", PrepareWorldMap);
         Run("night vision", () => _night.Tick(_mainCamera, S.Night.Value && _player, S.Brightness.Value));
         Run("map terrain", () => _mapCamera.Tick(_player ? new Vector3(_mapView.X, Position(_player!).y, _mapView.Z) : null,
             _mainCamera, _mapOpen && S.Terrain.Value, _mapView.Radius, _yaw, CurrentMapAspect()));
@@ -72,6 +72,8 @@ public sealed partial class AssistBehaviour : MonoBehaviour
             _night.Dispose();
             _mapCamera.Dispose();
             _markers.Reset();
+            _mapView.Reset();
+            _prepareMap = false;
             _selected = null;
             _worldId = id;
             _world = world;
@@ -116,7 +118,7 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         _ownsUi = _world && !_world!.inUI;
         if (_ownsUi) WorldManager.SetToUIMode();
         _mapOpen = true;
-        _fitMap = true;
+        _prepareMap = true;
         _dragMap = false;
     }
 
@@ -133,10 +135,17 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     }
 
     [HideFromIl2Cpp]
+    private void PrepareWorldMap()
+    {
+        _mapView.Open(WorldMapPoints(), _yaw, CurrentMapAspect());
+        _prepareMap = !_mapView.HasView;
+    }
+
+    [HideFromIl2Cpp]
     private void FitWorldMap()
     {
         _mapView.Fit(WorldMapPoints(), _yaw, CurrentMapAspect());
-        _fitMap = false;
+        _prepareMap = !_mapView.HasView;
     }
 
     [HideFromIl2Cpp]

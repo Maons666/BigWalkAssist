@@ -29,7 +29,7 @@ foreach (var aspect in new[] { 0.75f, 1f, 1.77778f, 2.4f })
 foreach (var yaw in new[] { 0, 37, 90, 180, 275 })
 {
     var points = new[] { (X: -2000f, Z: -900f), (X: 3100f, Z: -900f), (X: -2000f, Z: 1700f), (X: 3100f, Z: 1700f) };
-    var view = new WorldMapView(); view.Fit(points, yaw, aspect);
+    var view = new WorldMapView(); view.Open(points, yaw, aspect);
     foreach (var p in points)
     {
         var projected = MapMath.Project(p.X - view.X, p.Z - view.Z, yaw, view.Radius, aspect);
@@ -47,9 +47,33 @@ foreach (var yaw in new[] { 0, 37, 90, 180, 275 })
     var center = (X: view.X, Z: view.Z);
     view.Pan(0.3f, -0.2f, yaw, aspect); view.Pan(-0.3f, 0.2f, yaw, aspect);
     Near(view.X, center.X); Near(view.Z, center.Z);
-    view.Locate(123, 456, 150); Near(view.X, 123); Near(view.Z, 456); Near(view.Radius, 150);
+    foreach (var slider in new[] { 0f, 0.37f, 1f })
+    {
+        view.SetSlider(slider);
+        var scale = (view.Radius, view.FullRadius, view.Zoom, view.Slider);
+        view.Locate(123, 456); Near(view.X, 123); Near(view.Z, 456);
+        Near(view.Radius, scale.Radius); Near(view.FullRadius, scale.FullRadius); Near(view.Zoom, scale.Zoom); Near(view.Slider, scale.Slider);
+        view.Pan(0.18f, -0.23f, yaw, aspect);
+        var remembered = (view.X, view.Z);
+        // Reopening must not refit even if newly loaded terrain changes the bounds.
+        view.Open(new[] { (X: -9000f, Z: -9000f), (X: 9000f, Z: 9000f) }, yaw, aspect);
+        Near(view.X, remembered.X); Near(view.Z, remembered.Z);
+        Near(view.Radius, scale.Radius); Near(view.FullRadius, scale.FullRadius); Near(view.Zoom, scale.Zoom); Near(view.Slider, scale.Slider);
+    }
+    view.Fit(points, yaw, aspect); Near(view.Zoom, 1); Near(view.Slider, 0);
+    var full = (view.X, view.Z, view.Radius);
+    view.Open(Array.Empty<(float X, float Z)>(), yaw, aspect);
+    Near(view.X, full.X); Near(view.Z, full.Z); Near(view.Radius, full.Radius);
+    view.Reset(); if (view.HasView) throw new Exception("Room exit must forget the previous map view.");
+    view.Open(Array.Empty<(float X, float Z)>(), yaw, aspect);
+    if (view.HasView) throw new Exception("Empty bounds must not initialize the new room's view.");
+    var nextRoom = new[] { (X: 10000f, Z: 12000f), (X: 11000f, Z: 13000f) };
+    view.Open(nextRoom, yaw, aspect);
+    if (!view.HasView) throw new Exception("The next room must initialize its own full view.");
+    Near(view.X, 10500); Near(view.Z, 12500); Near(view.Zoom, 1); Near(view.Slider, 0);
 }
 Console.WriteLine("PASS: entire-world fit, rectangular projection, cursor-anchored zoom, slider limits, reversible pan and locate-self (20 views).");
+Console.WriteLine("PASS: room-scoped position/zoom memory, center-only locate at 3 zoom levels, explicit full-map reset and next-room initialization (20 views).");
 
 if (!MarkerCatalog.RewardName(101).Contains("高处按钮") || !MarkerCatalog.RewardName(108).Contains("同步按钮") ||
     !MarkerCatalog.RewardName(112).Contains("插板") || !MarkerCatalog.RewardName(116).Contains("望远镜")) throw new Exception("Intro puzzle labels lost their meaning.");
