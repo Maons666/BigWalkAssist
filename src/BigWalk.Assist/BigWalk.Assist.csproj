@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>BigWalk.Assist</AssemblyName>
+    <Version>0.2.0</Version>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <BepInExCore Condition="'$(BepInExCore)' == ''">../../.tools/bepinex/BepInEx/core</BepInExCore>
+    <InteropPath Condition="'$(InteropPath)' == ''">../../.local/interop</InteropPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Reference Include="$(BepInExCore)/BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExCore)/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExCore)/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExCore)/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(InteropPath)/*.dll" Private="false" />
+  </ItemGroup>
+</Project>

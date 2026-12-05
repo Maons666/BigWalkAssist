@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "scope": "Windows desktop and the actual Big Walk main menu; no room hosted or joined",
+  "checks": [
+    { "name": "upgrade_from_0.1.0_using_embedded_installer", "passed": true },
+    { "name": "automatic_steam_directory_detection", "passed": true },
+    { "name": "live_connection_and_plugin_version", "passed": true },
+    { "name": "desktop_night_toggle_acknowledged_by_game", "passed": true },
+    { "name": "desktop_radius_160_visible_in_F6_panel", "passed": true },
+    { "name": "F8_game_toggle_reflected_on_desktop", "passed": true },
+    { "name": "original_plugin_settings_restored", "passed": true },
+    { "name": "game_exit_detected_as_offline", "passed": true }
+  ]
+}
