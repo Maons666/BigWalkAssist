@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="192" viewBox="0 0 960 192">
+  <title>Big Walk Assist — original map icon drawings</title>
+  <desc>Original paths on a 24-unit grid. No emoji, icon fonts or third-party icon artwork. This file is the source for the game sprites.</desc>
+  <defs>
+    <symbol id="reward" viewBox="0 0 24 24">
+      <path d="M 5 9 L 9 9 L 9 6 C 9 2 15 2 15 6 L 15 9 L 19 9 L 19 13 C 22 13 22 19 19 19 L 19 21 L 5 21 L 5 16 C 9 16 9 11 5 11 Z"/>
+    </symbol>
+    <symbol id="progress" viewBox="0 0 24 24">
+      <path d="M 5 17 L 5 13 M 12 17 L 12 9 M 19 17 L 19 4 M 3 21 L 21 21"/>
+    </symbol>
+    <symbol id="collection" viewBox="0 0 24 24">
+      <path d="M 3 13 L 5.5 20 L 18.5 20 L 21 13 Z M 4 5 L 8 5 L 8 9 L 4 9 Z M 10 5 L 14 5 L 14 9 L 10 9 Z M 16 5 L 20 5 L 20 9 L 16 9 Z"/>
+      <path d="M 9 16.5 L 15 16.5"/>
+    </symbol>
+    <symbol id="key-station" viewBox="0 0 24 24">
+      <circle cx="6.5" cy="17.5" r="3"/>
+      <circle cx="17.5" cy="17.5" r="3"/>
+      <path d="M 8.5 15.3 L 18.8 3.8 M 15.5 15.3 L 5.2 3.8"/>
+    </symbol>
+    <symbol id="key-socket" viewBox="0 0 24 24">
+      <path d="M 7 11 L 7 8 C 7 1.8 17 1.8 17 8 L 17 11 M 5 11 L 19 11 L 19 21 L 5 21 Z"/>
+      <circle cx="12" cy="15" r="0.9"/>
+      <path d="M 12 16 L 12 18.5"/>
+    </symbol>
+    <symbol id="key" viewBox="0 0 24 24">
+      <circle cx="7" cy="8" r="4"/>
+      <path d="M 10 11 L 19 20 M 15 16 L 18 13 M 18 19 L 21 16"/>
+    </symbol>
+    <symbol id="teammate" viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="3.5"/>
+      <path d="M 4 20 L 4 18 C 4 12 20 12 20 18 L 20 20 Z"/>
+    </symbol>
+    <symbol id="pin" viewBox="0 0 24 24">
+      <path d="M 12 21 C 10 18 5 13 5 9 C 5 0.7 19 0.7 19 9 C 19 13 14 18 12 21 Z"/>
+      <circle cx="12" cy="9" r="2.3"/>
+    </symbol>
+    <symbol id="selection" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/>
+    </symbol>
+  </defs>
+  <rect width="960" height="192" fill="#102328"/>
+  <g fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#reward" x="32" y="44" width="56" height="56" stroke="#ffcf60"/>
+    <use href="#progress" x="152" y="44" width="56" height="56" stroke="#c398ff"/>
+    <use href="#collection" x="272" y="44" width="56" height="56" stroke="#ffcf60"/>
+    <use href="#key-station" x="392" y="44" width="56" height="56" stroke="#57d9ec"/>
+    <use href="#key-socket" x="512" y="44" width="56" height="56" stroke="#57d9ec"/>
+    <use href="#key" x="632" y="44" width="56" height="56" stroke="#ffcf60"/>
+    <use href="#teammate" x="752" y="44" width="56" height="56" stroke="#57d9ec"/>
+    <use href="#pin" x="872" y="44" width="56" height="56" stroke="#57d9ec"/>
+  </g>
+  <g fill="#e6eeee" font-family="Microsoft YaHei, sans-serif" font-size="14" text-anchor="middle">
+    <text x="60" y="136">谜题奖励</text><text x="180" y="136">进度机关</text>
+    <text x="300" y="136">收纳台</text><text x="420" y="136">加工站</text>
+    <text x="540" y="136">钥匙插槽</text><text x="660" y="136">大型钥匙</text>
+    <text x="780" y="136">队友</text><text x="900" y="136">自定义标记</text>
+  </g>
+</svg>

@@ -45,11 +45,6 @@ internal static class MarkerCatalog
         var slot = saveName.LastIndexOf("Slot", StringComparison.Ordinal);
         return slot > 0 ? saveName[..slot] : null;
     }
-    internal static string Symbol(MarkerKind kind) => kind switch
-    {
-        MarkerKind.Teammate => "●", MarkerKind.Pin => "+", MarkerKind.Progress => "◇",
-        MarkerKind.Collection => "台", MarkerKind.Key => "钥", MarkerKind.KeyStation => "剪", MarkerKind.KeySocket => "锁", _ => "◆"
-    };
     internal static string Category(MarkerKind kind) => kind switch
     {
         MarkerKind.Reward => "奖励物 / 控制面板部件", MarkerKind.Progress => "进度计数机关",

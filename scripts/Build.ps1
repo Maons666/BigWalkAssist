@@ -4,6 +4,7 @@ param()
 $projectRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $projectRoot
 try {
+    & "$PSScriptRoot\Build-Icons.ps1"
     $env:DOTNET_CLI_HOME = Join-Path $projectRoot '.local\dotnet-home'
     $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
     $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'

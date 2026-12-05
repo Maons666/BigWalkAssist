@@ -9,6 +9,7 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     private readonly NightVision _night = new();
     private readonly MinimapCamera _mapCamera = new();
     private readonly WorldMarkers _markers = new();
+    private readonly MapIcons _mapIcons = new();
     private readonly DesktopBridge _desktop = new();
     private bool _previousBackground, _backgroundCaptured;
     private readonly Dictionary<string, float> _errors = new();
@@ -159,6 +160,7 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         Run("restore movement", _movement.Restore);
         Run("dispose night vision", _night.Dispose);
         Run("dispose minimap", _mapCamera.Dispose);
+        Run("dispose map icons", _mapIcons.Dispose);
         if (_font) UnityEngine.Object.Destroy(_font);
         if (_backgroundCaptured) Application.runInBackground = _previousBackground;
     }

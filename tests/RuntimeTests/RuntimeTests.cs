@@ -46,6 +46,7 @@ public sealed class RuntimeProbe : MonoBehaviour
     private string _originalFeatures = "";
     private AssistBehaviour? _preview;
     private WorldMarkers? _previewMarkers;
+    private MapIcons? _previewIcons;
     private System.Reflection.MethodInfo? _previewStyles;
     private bool _arrowCaptured, _mapCaptured;
     private int _guiFrames;
@@ -121,6 +122,8 @@ public sealed class RuntimeProbe : MonoBehaviour
                     var leftovers = Resources.FindObjectsOfTypeAll<GameObject>().Count(g => g && g.name.StartsWith("BigWalkAssist."));
                     Record("cleanup", leftovers == 0, $"Owned render objects remaining: {leftovers}");
                     Record("renderer_cleanup", RenderersPreserved(false), "Original renderer table restored after map disposal.");
+                    var iconTextures = Resources.FindObjectsOfTypeAll<Texture2D>().Count(t => t && t.name.StartsWith("BigWalkAssist.MapIcon."));
+                    Record("icon_cleanup", iconTextures == 0, $"Owned map icon textures remaining: {iconTextures}");
                     Finish();
                     break;
             }
@@ -160,6 +163,7 @@ public sealed class RuntimeProbe : MonoBehaviour
         _preview = Resources.FindObjectsOfTypeAll<AssistBehaviour>().First();
         const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         _previewMarkers = (WorldMarkers)typeof(AssistBehaviour).GetField("_markers", fields)!.GetValue(_preview)!;
+        _previewIcons = (MapIcons)typeof(AssistBehaviour).GetField("_mapIcons", fields)!.GetValue(_preview)!;
         _previewMarkers.Goals.Add(new Marker { Id="test:reward", Name=MarkerCatalog.RewardName(101), Detail="未解锁", Position=new Vector3(400,0,500), Kind=MarkerKind.Reward, Color=WorldMarkers.Gold });
         _previewMarkers.Goals.Add(new Marker { Id="test:loose", Name="Test loose reward", Detail="Loose", Position=new Vector3(-600,0,-400), Kind=MarkerKind.Reward, Color=WorldMarkers.Green });
         _previewMarkers.Goals.Add(new Marker { Id="test:collection", Name="红桥钥匙机关", Detail="奖励插槽 2/4 · 基座上未见钥匙", Description="放入谜题奖励部件的收纳装置。插槽占用和钥匙是否在场分别显示，未见钥匙不等于已完成。", Position=new Vector3(-350,0,400), Kind=MarkerKind.Collection, Color=WorldMarkers.Gold });
@@ -239,7 +243,7 @@ public sealed class RuntimeProbe : MonoBehaviour
 
     public void OnGUI()
     {
-        if (_stage < 1 || _done || WorldManager.instance || WorldManager.localPlayerCharacter) return;
+        if (_stage < 1 || _stage >= 5 || _done || WorldManager.instance || WorldManager.localPlayerCharacter) return;
         var matrix = GUI.matrix; var color = GUI.color;
         try
         {
@@ -255,7 +259,7 @@ public sealed class RuntimeProbe : MonoBehaviour
                 if (!_mapCaptured && Event.current.type == EventType.Repaint)
                 {
                     CaptureScreen("world-map.bmp"); _mapCaptured = true;
-                    Record("world_map_preview", true, "Production map with simulated reward, collection, cutter, socket, key and selected details rendered. This does not verify live-world key scanning.");
+                    Record("world_map_preview", true, "Production map with original icon sprites, selection ring and details rendered. Marker positions and teammate are simulated; this does not verify live-world scanning or multiplayer.");
                 }
                 return;
             }
@@ -395,6 +399,7 @@ public sealed class RuntimeProbe : MonoBehaviour
     private void Cleanup()
     {
         _previewMarkers?.Reset();
+        _previewIcons?.Dispose();
         _night.Dispose(); _map.Dispose();
         if (_view) _view!.targetTexture = null;
         if (_viewTexture) { _viewTexture!.Release(); Object.Destroy(_viewTexture); }

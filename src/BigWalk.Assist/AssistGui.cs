@@ -8,7 +8,7 @@ namespace BigWalk.Assist;
 public sealed partial class AssistBehaviour
 {
     private Font? _font;
-    private GUIStyle? _label, _small, _wrapped, _title, _button, _marker;
+    private GUIStyle? _label, _small, _wrapped, _title, _button;
     private readonly List<(Rect Bounds, Marker Marker)> _mapHits = new();
     private float _selfHeading;
     private static readonly Color Panel = new(0.035f, 0.055f, 0.065f, 0.98f);
@@ -64,7 +64,6 @@ public sealed partial class AssistBehaviour
         _wrapped = new GUIStyle(_small) { wordWrap = true };
         _title = new GUIStyle(_label) { fontSize = 25, fontStyle = FontStyle.Bold };
         _button = new GUIStyle(GUI.skin.button) { font = _font, fontSize = 14, richText = false };
-        _marker = new GUIStyle(_label) { alignment = TextAnchor.MiddleCenter, fontSize = 19 };
     }
 
     [HideFromIl2Cpp]
@@ -94,19 +93,27 @@ public sealed partial class AssistBehaviour
         if (forward.x * forward.x + forward.z * forward.z > 0.0001f) _selfHeading = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
         var self = MapPoint(map, origin, position, out var selfOutside);
         MinimapOverlay.DrawSelf(self, _selfHeading - _yaw);
-        Text(new Rect(Mathf.Clamp(self.x + 18, map.x + 2, map.xMax - 100), Mathf.Clamp(self.y - 10, map.y, map.yMax - 26), 100, 26), selfOutside ? "自己（图外）" : "自己", Ink, _small);
+        if (selfOutside) Text(new Rect(Mathf.Clamp(self.x + 18, map.x + 2, map.xMax - 100), Mathf.Clamp(self.y - 10, map.y, map.yMax - 26), 100, 26), "自己（图外）", Ink, _small);
         Text(new Rect(map.center.x - 8, map.y + 4, 24, 24), "N", Ink);
         Text(new Rect(map.center.x - 8, map.yMax - 28, 24, 24), "S", Ink);
         Text(new Rect(map.x + 7, map.center.y - 12, 24, 24), "W", Ink);
         Text(new Rect(map.xMax - 25, map.center.y - 12, 24, 24), "E", Ink);
 
         var sidebar = new Rect(map.xMax + 22, map.y, 238, map.height);
-        Text(new Rect(sidebar.x, sidebar.y, sidebar.width, 28), "图例 · 符号表示类型", Ink);
+        Text(new Rect(sidebar.x, sidebar.y, sidebar.width, 28), "图例 · 图标表示类型", Ink);
         var y = sidebar.y + 36;
-        foreach (var item in new[] { ("△  自己 / 视线    ●  队友", Ink), ("◆  谜题奖励部件", Ink), ("◇  进度计数机关", WorldMarkers.Purple),
-            ("台  收纳台 / 钥匙基座", WorldMarkers.Gold), ("剪  钥匙加工站", WorldMarkers.Cyan), ("锁  钥匙插槽 / 解锁目标", WorldMarkers.Cyan),
-            ("钥  可移动的大型钥匙", WorldMarkers.Gold), ("+  自定义标记", WorldMarkers.Cyan) })
-        { Text(new Rect(sidebar.x, y, sidebar.width, 24), item.Item1, item.Item2, _small); y += 24; }
+        MinimapOverlay.DrawSelf(new Vector2(sidebar.x + 12, y + 14), 0);
+        Text(new Rect(sidebar.x + 30, y + 3, 96, 24), "自己 / 视线", Ink, _small);
+        _mapIcons.Draw(new Rect(sidebar.x + 128, y + 2, 24, 24), MarkerKind.Teammate, Ink);
+        Text(new Rect(sidebar.x + 158, y + 3, 80, 24), "队友", Ink, _small); y += 28;
+        foreach (var item in new[] { (MarkerKind.Reward, "谜题奖励部件", Ink), (MarkerKind.Progress, "进度计数机关", WorldMarkers.Purple),
+            (MarkerKind.Collection, "收纳台 / 钥匙基座", WorldMarkers.Gold), (MarkerKind.KeyStation, "钥匙加工站", WorldMarkers.Cyan),
+            (MarkerKind.KeySocket, "钥匙插槽 / 解锁目标", WorldMarkers.Cyan), (MarkerKind.Key, "可移动的大型钥匙", WorldMarkers.Gold),
+            (MarkerKind.Pin, "自定义标记", WorldMarkers.Cyan) })
+        {
+            _mapIcons.Draw(new Rect(sidebar.x, y + 2, 24, 24), item.Item1, item.Item3);
+            Text(new Rect(sidebar.x + 30, y + 3, sidebar.width - 30, 24), item.Item2, item.Item3, _small); y += 28;
+        }
         Text(new Rect(sidebar.x, y + 5, sidebar.width, 64), "奖励颜色：金=未解锁，绿=待收取\n紫=隐藏，灰=未知，暗绿=已收纳", Muted, _wrapped); y += 70;
         var selected = goals.Concat(_markers.Pins).Concat(_markers.Teammates).FirstOrDefault(m => m.Id == _selected);
         y += 18;
@@ -189,12 +196,8 @@ public sealed partial class AssistBehaviour
     {
         var center = MapPoint(map, origin, marker.Position, out var outside);
         if (outside && !showOutside && marker.Id != _selected) return;
-        var r = new Rect(center.x - 11, center.y - 11, 22, 22);
-        if (marker.Id == _selected) Fill(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(1, 1, 1, 0.3f));
-        var symbol = MarkerCatalog.Symbol(marker.Kind);
-        GUI.color = marker.Color;
-        GUI.Label(r, new GUIContent(symbol, marker.Name + " · " + marker.Detail), _marker);
-        GUI.color = Color.white;
+        var r = new Rect(center.x - 15, center.y - 15, 30, 30);
+        _mapIcons.Draw(r, marker.Kind, marker.Color, marker.Id == _selected);
         _mapHits.Add((r, marker));
     }
 
