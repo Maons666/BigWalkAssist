@@ -30,7 +30,8 @@ namespace BigWalk.Desktop
     internal static class AppPaths
     {
         public static string UserDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BigWalkAssist");
-        public static string PreferenceFile { get { return Path.Combine(UserDirectory, "desktop.json"); } }
+        public static string PreferenceFile { get { return Path.Combine(UserDirectory, "desktop-map.json"); } }
+        public static string LegacyPreferenceFile { get { return Path.Combine(UserDirectory, "desktop.json"); } }
         public static string Bridge(string game) { return Path.Combine(game, @"BepInEx\config\BigWalkAssist.Desktop"); }
         public static bool IsGame(string path)
         {
@@ -93,12 +94,13 @@ namespace BigWalk.Desktop
             try
             {
                 DesktopState incoming = Json.Parse<DesktopState>(AtomicFile.ReadText(path, 32768));
-                if (incoming == null || incoming.Api != ReleaseInfo.Api || !incoming.Alive || incoming.Options == null
+                if (incoming == null || !incoming.Alive || incoming.Options == null
                     || !Protocol.IsId(incoming.Session) || !Protocol.Recent(incoming.Utc, DateTime.UtcNow, 8)) return;
                 using (Process process = Process.GetProcessById(incoming.ProcessId))
                     if (!String.Equals(Path.GetFullPath(process.MainModule.FileName), Path.Combine(Path.GetFullPath(GamePath), "Big Walk.exe"), StringComparison.OrdinalIgnoreCase)) return;
+                if (incoming.Api != ReleaseInfo.Api) { Error = "请先退出游戏，再安装 / 更新纯地图版组件。"; return; }
                 if (incoming.Version != ReleaseInfo.Version) { Error = "组件版本不同，请关闭游戏后安装 / 更新。"; return; }
-                incoming.Options.Normalize(); State = incoming; Online = true;
+                State = incoming; Online = true;
             }
             catch (IOException) { }
             catch (ArgumentException) { }

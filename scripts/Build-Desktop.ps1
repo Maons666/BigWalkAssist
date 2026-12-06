@@ -27,7 +27,7 @@ try {
     $frameworkPath = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
     $releaseOutput = if ([IO.Path]::IsPathRooted($OutputDirectory)) { $OutputDirectory } else { Join-Path $projectRoot $OutputDirectory }
     New-Item -ItemType Directory -Path $releaseOutput -Force | Out-Null
-    $exe = Join-Path $releaseOutput "BigWalkAssist-v$releaseVersion.exe"
+    $exe = Join-Path $releaseOutput "BigWalkMap-v$releaseVersion.exe"
     $arguments = @('/nologo','/noconfig','/nostdlib+','/target:winexe','/platform:x64','/optimize+','/codepage:65001',
         "/out:$exe", "/win32manifest:$projectRoot\desktop\app.manifest", "/resource:$payload,BigWalk.Payload.zip", "/resource:$manifest,BigWalk.PayloadManifest.json", "/resource:$notices,BigWalk.Notices.txt")
     foreach ($assembly in @('mscorlib','System','System.Core','Accessibility','System.Drawing','System.Windows.Forms','System.Web.Extensions','System.IO.Compression','System.IO.Compression.FileSystem')) {

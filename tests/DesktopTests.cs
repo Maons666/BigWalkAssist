@@ -20,20 +20,24 @@ namespace BigWalk.Desktop
             Directory.CreateDirectory(fixture);
             try
             {
-                var options = new AssistOptions(); Check("default enhancements disabled", !options.Night && !options.Movement && options.Map);
+                var options = new AssistOptions(); Check("default map features enabled", options.Map && options.Terrain && options.Team && options.Goals && options.Keys);
                 Check("legacy options enable key markers", Json.Parse<AssistOptions>("{\"Map\":true}").Keys);
                 options.Keys = false; Check("key marker toggle serialization", !Json.Parse<AssistOptions>(Json.Serialize(options)).Keys);
-                options.Speed = 99; options.Jump = -10; options.Radius = Single.NaN; options.MapSize = Single.PositiveInfinity; options.Brightness = -1;
-                options.Normalize(); Check("finite values and limits", options.Speed == 3 && options.Jump == 1 && options.Radius == 150 && options.MapSize == 300 && options.Brightness == 0.5f);
+                Check("only map options exposed", new HashSet<string>(typeof(AssistOptions).GetFields().Select(f => f.Name)).SetEquals(new[] { "Map", "Terrain", "Team", "Goals", "Keys", "Progress", "Completed" }));
+                var legacy = Json.Parse<AssistOptions>("{\"Map\":false,\"Keys\":true,\"Night\":true,\"Movement\":true,\"Speed\":3,\"Jump\":2.5}");
+                var migrated = Json.Serialize(legacy);
+                Check("legacy enhancement settings discarded", !legacy.Map && legacy.Keys && !migrated.Contains("Night") && !migrated.Contains("Movement") && !migrated.Contains("Speed") && !migrated.Contains("Jump"));
+                Check("map preferences separate from legacy profile", AppPaths.PreferenceFile != AppPaths.LegacyPreferenceFile);
                 string session = Guid.NewGuid().ToString("N"); DateTime now = DateTime.UtcNow;
                 var request = new DesktopRequest { Id = Guid.NewGuid().ToString("N"), Session = session, Utc = now.ToString("o"), Operation = "options", Options = options };
                 var roundTrip = Json.Parse<DesktopRequest>(Json.Serialize(request));
-                Check("request serialization", roundTrip.Id == request.Id && roundTrip.Options.Speed == 3 && Protocol.Validate(roundTrip, session, now) == null);
+                Check("request serialization", roundTrip.Id == request.Id && !roundTrip.Options.Keys && roundTrip.Options.Map && Protocol.Validate(roundTrip, session, now) == null);
+                request.Api = 1; Check("legacy desktop protocol rejected", Protocol.Validate(request, session, now) != null); request.Api = ReleaseInfo.Api;
                 Check("wrong session rejected", Protocol.Validate(request, Guid.NewGuid().ToString("N"), now) != null);
                 request.Utc = now.AddSeconds(-16).ToString("o"); Check("expired request rejected", Protocol.Validate(request, session, now) != null);
                 request.Utc = now.AddSeconds(5).ToString("o"); Check("future request rejected", Protocol.Validate(request, session, now) != null);
                 request.Utc = now.ToString("o"); request.Operation = "execute"; Check("unknown command rejected", Protocol.Validate(request, session, now) != null);
-                request.Operation = "off"; Check("off command accepted", Protocol.Validate(request, session, now) == null);
+                request.Operation = "off"; Check("removed enhancement command rejected", Protocol.Validate(request, session, now) != null);
                 request.Operation = "clear-pins"; Check("pin command accepted", Protocol.Validate(request, session, now) == null);
 
                 string atomic = Path.Combine(fixture, "atomic.json"); AtomicFile.WriteText(atomic, "中文 first"); AtomicFile.WriteText(atomic, "中文 second");

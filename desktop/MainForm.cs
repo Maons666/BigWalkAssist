@@ -27,7 +27,7 @@ namespace BigWalk.Desktop
         private DateTime applyAt = DateTime.MaxValue, noticeUntil, inspectAt;
         private Label connection, detail, footer, installed;
         private TextBox pathBox;
-        private Button install, launch, uninstall, browse, apply, off, clear;
+        private Button install, launch, uninstall, browse, apply, clear;
 
         public MainForm(bool renderOnly)
         {
@@ -35,17 +35,21 @@ namespace BigWalk.Desktop
             preferences = new Preferences();
             if (!preview)
             {
-                try { if (File.Exists(AppPaths.PreferenceFile)) preferences = Json.Parse<Preferences>(AtomicFile.ReadText(AppPaths.PreferenceFile, 65536)) ?? preferences; } catch { }
+                try
+                {
+                    string file = File.Exists(AppPaths.PreferenceFile) ? AppPaths.PreferenceFile : AppPaths.LegacyPreferenceFile;
+                    if (File.Exists(file)) preferences = Json.Parse<Preferences>(AtomicFile.ReadText(file, 65536)) ?? preferences;
+                } catch { }
                 if (!AppPaths.IsGame(preferences.GamePath)) preferences.GamePath = AppPaths.FindGame();
             }
-            model = preferences.Draft ?? new AssistOptions(); model.Normalize(); dirty = preferences.DraftPending;
+            model = preferences.Draft ?? new AssistOptions(); dirty = preferences.DraftPending;
             link.GamePath = preferences.GamePath;
-            Text = "Big Walk Assist · 探索助手";
+            Text = "Big Walk Map · 地图助手";
             FormBorderStyle = FormBorderStyle.None;
             Padding = new Padding(1);
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96, 96);
-            ClientSize = new Size(1100, 700); MinimumSize = new Size(1000, 680);
+            ClientSize = new Size(760, 650); MinimumSize = new Size(740, 620);
             BackColor = Color.FromArgb(241, 244, 239); ForeColor = Forest;
             Font = new Font("Microsoft YaHei UI", 9f); Icon = SystemIcons.Application;
             BuildLayout(); RefreshEditors(); RefreshState();
@@ -82,11 +86,11 @@ namespace BigWalk.Desktop
 
             var side = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(21, 22, 21, 12), BackColor = Color.FromArgb(225, 233, 221), Margin = Padding.Empty };
             side.RowCount = 11;
-            foreach (int height in new[] { 38, 38, 30, 58, 46, 48, 46, 46, 29, 140 }) side.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+            foreach (int height in new[] { 38, 34, 27, 58, 46, 48, 46, 46, 29, 93 }) side.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
             side.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             shell.Controls.Add(side, 0, 0);
             var brand = Label("BIG WALK", 22, true); brand.MouseDown += DragWindow; side.Controls.Add(brand, 0, 0);
-            var version = Label("探索助手  /  v" + ReleaseInfo.Version, 10, false); version.MouseDown += DragWindow; side.Controls.Add(version, 0, 1);
+            var version = Label("纯地图版  /  v" + ReleaseInfo.Version, 10, false); version.MouseDown += DragWindow; side.Controls.Add(version, 0, 1);
             side.Controls.Add(Label("游戏目录", 9, true), 0, 2);
             pathBox = new TextBox { Text = preview ? "Steam\\steamapps\\common\\Big Walk" : link.GamePath, ReadOnly = true,
                 Multiline = true, Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle, BackColor = Color.FromArgb(240, 244, 236), Margin = new Padding(0, 0, 0, 10), AccessibleName = "游戏目录" };
@@ -96,7 +100,7 @@ namespace BigWalk.Desktop
             launch = Button("从 Steam 启动", delegate { Launch(); }, false); side.Controls.Add(launch, 0, 6);
             uninstall = Button("卸载本插件", async delegate { await Deploy(true); }, false); side.Controls.Add(uninstall, 0, 7);
             installed = Label("正在检查组件…", 8.5f, false); installed.ForeColor = Muted; side.Controls.Add(installed, 0, 8);
-            var keys = Label("游戏内快捷键\n\nM     打开 / 收起大地图\nF8   夜视     F9   移动增强\nF10   在瞄准位置打点", 9, false); keys.ForeColor = Muted; keys.TextAlign = ContentAlignment.TopLeft;
+            var keys = Label("游戏内快捷键\n\nM      打开 / 收起大地图\nF10   在瞄准位置打点", 9, false); keys.ForeColor = Muted; keys.TextAlign = ContentAlignment.TopLeft;
             side.Controls.Add(keys, 0, 9);
             var about = Button("使用说明与许可", delegate { About(); }, false); about.Height = 32; about.Dock = DockStyle.Bottom; side.Controls.Add(about, 0, 10);
 
@@ -113,12 +117,12 @@ namespace BigWalk.Desktop
             minimize.Margin = new Padding(0, 2, 4, 5); close.Margin = new Padding(0, 2, 0, 5);
             heading.Controls.Add(minimize, 1, 0); heading.Controls.Add(close, 2, 0); main.Controls.Add(heading, 0, 0);
             detail = Label("安装组件后启动游戏，连接状态会自动更新。", 9, false); detail.ForeColor = Muted; main.Controls.Add(detail, 0, 1);
-            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Margin = new Padding(0, 0, 0, 12) };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 51)); grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 49));
-            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 42)); grid.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
+            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 1, Margin = new Padding(0, 0, 0, 12) };
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             main.Controls.Add(grid, 0, 2);
 
-            FlowLayoutPanel map = Card("大地图与队友", "M 打开地图，滚轮 / 滑条缩放，拖拽平移。", new Padding(0, 0, 12, 0)); grid.Controls.Add(map.Parent, 0, 0); grid.SetRowSpan(map.Parent, 2);
+            FlowLayoutPanel map = Card("大地图与队友", "M 打开地图，滚轮 / 滑条缩放，拖拽平移。", Padding.Empty); grid.Controls.Add(map.Parent, 0, 0);
             Toggle(map, "启用 M 键大地图", () => model.Map, v => model.Map = v);
             Toggle(map, "地图地形底图", () => model.Terrain, v => model.Terrain = v);
             Toggle(map, "谜题奖励部件", () => model.Goals, v => model.Goals = v);
@@ -126,27 +130,15 @@ namespace BigWalk.Desktop
             Toggle(map, "显示已收纳奖励", () => model.Completed, v => model.Completed = v);
             Toggle(map, "进度计数机关（额外）", () => model.Progress, v => model.Progress = v);
             Toggle(map, "队友实时位置", () => model.Team, v => model.Team = v);
-            Toggle(map, "画面内队友姓名与距离", () => model.TeamLabels, v => model.TeamLabels = v);
             Hint(map, "同一房间记忆位置与缩放，退出房间后清除。\n定位自己只平移，显示全图可复位。");
             Hint(map, "功能设置实时同步到游戏。\n右键地图打点；离开房间后清除。");
 
-            FlowLayoutPanel night = Card("夜视", "亮度可调，关闭后恢复画面。", new Padding(0, 0, 0, 12)); grid.Controls.Add(night.Parent, 1, 0);
-            Toggle(night, "开启夜视", () => model.Night, v => model.Night = v);
-            Number(night, "亮度", 0.5m, 3, 0.1m, 1, () => model.Brightness, v => model.Brightness = v);
-
-            FlowLayoutPanel move = Card("移动与跳跃", "仅调整自己的角色。", Padding.Empty); grid.Controls.Add(move.Parent, 1, 1);
-            Toggle(move, "开启移动 / 跳跃增强", () => model.Movement, v => model.Movement = v);
-            Number(move, "移动速度  ×", 1, 3, 0.1m, 1, () => model.Speed, v => model.Speed = v);
-            Number(move, "跳跃力度  ×", 1, 2.5m, 0.1m, 1, () => model.Jump, v => model.Jump = v);
-            Hint(move, "跳跃力度倍率不等于高度倍率。\n关闭后恢复原始参数。");
-
-            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Padding = new Padding(0, 8, 0, 0), Margin = Padding.Empty };
-            for (int i = 0; i < 3; i++) actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333f));
+            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(0, 8, 0, 0), Margin = Padding.Empty };
+            for (int i = 0; i < 2; i++) actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             apply = Button("应用设置", delegate { SendOptions(); }, true);
-            off = Button("关闭夜视与增强", delegate { TurnOff(); }, false);
             clear = Button("清除自定义标记", delegate { Send("clear-pins"); }, false);
-            apply.Margin = new Padding(0, 0, 10, 0); off.Margin = new Padding(0, 0, 10, 0); clear.Margin = Padding.Empty;
-            actions.Controls.Add(apply, 0, 0); actions.Controls.Add(off, 1, 0); actions.Controls.Add(clear, 2, 0); main.Controls.Add(actions, 0, 3);
+            apply.Margin = new Padding(0, 0, 10, 0); clear.Margin = Padding.Empty;
+            actions.Controls.Add(apply, 0, 0); actions.Controls.Add(clear, 1, 0); main.Controls.Add(actions, 0, 3);
 
             footer = Label("离线可暂存设置；连接后点击“应用设置”。关闭本程序不会停用游戏内插件。", 9, false);
             footer.BackColor = Color.FromArgb(230, 236, 226); footer.Padding = new Padding(20, 0, 20, 0); footer.ForeColor = Muted;
@@ -168,17 +160,6 @@ namespace BigWalk.Desktop
             control.CheckedChanged += delegate { if (!syncing) { write(control.Checked); Changed(); } };
             bindings.Add(delegate { control.Checked = read(); }); editors.Add(control); panel.Controls.Add(control);
         }
-        private void Number(FlowLayoutPanel panel, string title, decimal minimum, decimal maximum, decimal step, int digits, Func<float> read, Action<float> write)
-        {
-            var row = new TableLayoutPanel { Width = 302, Height = 39, ColumnCount = 2, Margin = new Padding(0, 5, 0, 0) };
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108));
-            row.Controls.Add(Label(title, 9, false), 0, 0);
-            var control = new NumericUpDown { Minimum = minimum, Maximum = maximum, Increment = step, DecimalPlaces = digits,
-                Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 4), TextAlign = HorizontalAlignment.Center, AccessibleName = title };
-            control.ValueChanged += delegate { if (!syncing) { write((float)control.Value); Changed(); } };
-            bindings.Add(delegate { decimal value = (decimal)read(); control.Value = Math.Max(minimum, Math.Min(maximum, value)); });
-            editors.Add(control); row.Controls.Add(control, 1, 0); panel.Controls.Add(row);
-        }
         private void Hint(FlowLayoutPanel panel, string text)
         { panel.Controls.Add(new Label { Text = text, Width = 305, Height = 44, ForeColor = Muted, Font = new Font(Font.FontFamily, 8), Margin = new Padding(0, 9, 0, 0) }); }
         private void RefreshEditors()
@@ -190,7 +171,7 @@ namespace BigWalk.Desktop
         private void Changed()
         {
             if (preview || syncing) return;
-            model.Normalize(); dirty = true; revision++;
+            dirty = true; revision++;
             applyAt = link.Online ? DateTime.UtcNow.AddMilliseconds(450) : DateTime.MaxValue;
             SavePreferences(); Note(link.Online ? "设置待游戏确认…" : "设置已暂存；连接后点击“应用设置”。", false);
         }
@@ -233,7 +214,6 @@ namespace BigWalk.Desktop
             launch.Enabled = !busy && game && componentCurrent;
             uninstall.Enabled = !busy && game && File.Exists(Path.Combine(link.GamePath, ".bigwalk-assist-install.json"));
             apply.Enabled = !busy && online && link.PendingId == null;
-            off.Enabled = !busy && link.PendingId == null;
             clear.Enabled = !busy && online && link.PendingId == null && link.State.InWorld;
             foreach (Control editor in editors) editor.Enabled = !busy;
             if (DateTime.UtcNow > noticeUntil)
@@ -246,7 +226,7 @@ namespace BigWalk.Desktop
         private void SendOptions()
         {
             if (preview || busy) return;
-            try { model.Normalize(); link.Send("options", model, revision); applyAt = DateTime.MaxValue; Note("设置已发送，等待游戏确认…", false); }
+            try { link.Send("options", model, revision); applyAt = DateTime.MaxValue; Note("设置已发送，等待游戏确认…", false); }
             catch (Exception ex) { applyAt = DateTime.MaxValue; Note(ex.Message, true); }
         }
         private void Send(string operation)
@@ -254,13 +234,6 @@ namespace BigWalk.Desktop
             if (preview || busy) return;
             try { link.Send(operation, null, revision); Note("操作已发送，等待游戏确认…", false); }
             catch (Exception ex) { Note(ex.Message, true); }
-        }
-        private void TurnOff()
-        {
-            if (preview || busy) return;
-            model.Night = model.Movement = false; dirty = true; revision++; applyAt = DateTime.MaxValue;
-            RefreshEditors(); SavePreferences();
-            if (link.Online) SendOptions(); else Note("暂存的夜视与增强已关闭，尚未连接游戏。", false);
         }
         private void Browse()
         {

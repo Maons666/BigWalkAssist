@@ -58,5 +58,5 @@ foreach ($item in $plan) {
     [pscustomobject]@{ PluginId = 'local.bigwalk.assist'; GamePath = $game; Files = @($records) } |
         ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $stateFile -Encoding UTF8
 }
-Write-Host 'Installed Big Walk Assist. Start the game; F6 opens settings.'
+Write-Host 'Installed Big Walk Map. Start the game; M opens the map. Use the desktop EXE for settings.'
 Write-Host 'The first launch generates IL2CPP interfaces and may take a few minutes.'

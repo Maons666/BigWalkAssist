@@ -21,7 +21,7 @@ public sealed partial class AssistBehaviour
         var color = GUI.color;
         try
         {
-            if (!_mapOpen && !(_player && S.Team.Value && S.TeamLabels.Value) && Time.unscaledTime >= _noticeUntil) return;
+            if (!_mapOpen && Time.unscaledTime >= _noticeUntil) return;
             EnsureStyles();
             GUI.color = Color.white;
             var scale = UiScale();
@@ -30,7 +30,6 @@ public sealed partial class AssistBehaviour
             if (_player)
             {
                 if (_mapOpen) DrawWorldMap(width, height, Position(_player!), _mainCamera ? _mainCamera!.transform.forward : _player!.transform.forward);
-                else if (S.Team.Value && S.TeamLabels.Value) DrawWorldLabels(scale);
             }
             if (Time.unscaledTime < _noticeUntil)
             {
@@ -199,20 +198,6 @@ public sealed partial class AssistBehaviour
         var r = new Rect(center.x - 15, center.y - 15, 30, 30);
         _mapIcons.Draw(r, marker.Kind, marker.Color, marker.Id == _selected);
         _mapHits.Add((r, marker));
-    }
-
-    [HideFromIl2Cpp]
-    private void DrawWorldLabels(float scale)
-    {
-        if (!_mainCamera || !_player) return;
-        foreach (var m in _markers.Teammates)
-        {
-            var screen = _mainCamera!.WorldToScreenPoint(m.Position + Vector3.up * 2);
-            if (screen.z <= 0 || screen.x < 0 || screen.x > Screen.width || screen.y < 0 || screen.y > Screen.height) continue;
-            var r = new Rect(screen.x / scale - 105, (Screen.height - screen.y) / scale - 25, 210, 26);
-            Fill(r, new Color(0.025f, 0.04f, 0.05f, 0.72f));
-            Text(new Rect(r.x + 6, r.y + 3, r.width - 12, r.height), $"{m.Name} · {Vector3.Distance(Position(_player!), m.Position):0} m", m.Color, _small);
-        }
     }
 
     [HideFromIl2Cpp]

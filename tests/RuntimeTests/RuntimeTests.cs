@@ -33,12 +33,11 @@ public sealed class RuntimeProbe : MonoBehaviour
     private readonly List<object> _results = new();
     private readonly List<Material> _materials = new();
     private readonly MinimapCamera _map = new();
-    private readonly NightVision _night = new();
     private GameObject? _root;
     private Camera? _view;
     private RenderTexture? _viewTexture;
     private int _stage;
-    private float _next, _baseline;
+    private float _next;
     private bool _done, _previousBackground, _seenUpdate;
     private readonly Vector3 _origin = new(20000, 0, 20000);
     private UniversalRenderPipelineAsset? _pipeline;
@@ -79,8 +78,6 @@ public sealed class RuntimeProbe : MonoBehaviour
             switch (_stage++)
             {
                 case 0:
-                    File.AppendAllText(Path.Combine(Output, "trace.txt"), "Begin tuning test\n");
-                    TestTuning();
                     File.AppendAllText(Path.Combine(Output, "trace.txt"), "Begin render fixture\n");
                     CreateTestScene();
                     _map.Tick(_origin, _view, true, 30, 0);
@@ -94,26 +91,15 @@ public sealed class RuntimeProbe : MonoBehaviour
                     File.AppendAllText(Path.Combine(Output, "trace.txt"), "Begin minimap capture\n");
                     var mapPixels = Capture(_map.Texture!, "minimap.png");
                     Record("minimap_render", HasVariation(mapPixels), $"{mapPixels.Length} pixels from the production minimap camera.");
-                    _baseline = Average(Capture(_viewTexture!, "night-off.png"));
-                    _night.Tick(_view, true, 1.2f);
-                    Record("night_enable", _night.IsActive, "Production night-vision objects activated.");
+                    _map.Tick(_origin, _view, false, 30, 0);
+                    Record("map_disable", !_map.IsActive, "Map rendering stops when the map is closed.");
                     _next = Time.unscaledTime + 2;
                     break;
                 case 2:
-                    var lit = Average(Capture(_viewTexture!, "night-on.png"));
-                    Record("night_brightness", lit > _baseline + 0.015f, $"Off={_baseline:F4}; on={lit:F4}");
-                    _night.Tick(_view, false, 1.2f);
-                    _map.Tick(_origin, _view, false, 30, 0);
-                    Record("feature_disable", !_night.IsActive && !_map.IsActive, "Both render features disabled.");
-                    _next = Time.unscaledTime + 2;
-                    break;
-                case 3:
-                    var restored = Average(Capture(_viewTexture!, "night-restored.png"));
-                    Record("night_restore", Math.Abs(restored - _baseline) < 0.02f, $"Original={_baseline:F4}; restored={restored:F4}");
                     _map.Tick(_origin, _view, true, 30, 90);
                     _next = Time.unscaledTime + 2;
                     break;
-                case 4:
+                case 3:
                     Capture(_map.Texture!, "minimap-rotated.png");
                     Cleanup();
                     _next = Time.unscaledTime + 1;
@@ -129,32 +115,6 @@ public sealed class RuntimeProbe : MonoBehaviour
             }
         }
         catch (Exception ex) { Record("stage_" + (_stage - 1), false, ex.ToString()); Finish(); }
-    }
-
-    [HideFromIl2Cpp]
-    private void TestTuning()
-    {
-        var t = new PlayerTunings
-        {
-            forwardSpeed = 3, forwardSprintSpeed = 5, crouchForwardSpeed = 1.5f, crouchForwardSprintSpeed = 2,
-            swimForwardSpeed = 2.5f, swimForwardSprintSpeed = 4, jumpForce = 6, maxUpwardsVelocity = 12
-        };
-        var initial = TuningOverride.Read(t);
-        var edit = new TuningOverride(t);
-        edit.Apply(1.6f, 1.5f);
-        Record("tuning_apply", Math.Abs(t.forwardSpeed - 4.8f) < 0.001f && Math.Abs(t.jumpForce - 9) < 0.001f && Math.Abs(t.swimForwardSprintSpeed - 6.4f) < 0.001f,
-            "Production override wrote actual IL2CPP PlayerTunings fields.");
-        edit.Apply(1.6f, 1.5f);
-        Record("tuning_no_compounding", Math.Abs(t.forwardSpeed - 4.8f) < 0.001f, "Repeated frames do not compound the multiplier.");
-        edit.Restore();
-        Record("tuning_restore", Equal(TuningOverride.Read(t), initial), "All eight original parameters restored.");
-        edit.Apply(float.NaN, float.PositiveInfinity);
-        Record("tuning_finite", Equal(TuningOverride.Read(t), initial), "Non-finite multipliers fall back to 1.");
-        edit.Apply(20, -3);
-        Record("tuning_limits", Math.Abs(t.forwardSpeed - 9) < 0.001f && Math.Abs(t.jumpForce - 6) < 0.001f, "Multipliers clamped to supported ranges.");
-        t.forwardSpeed = 77;
-        edit.Restore();
-        Record("tuning_preserve_external", t.forwardSpeed == 77 && t.jumpForce == 6, "An intervening external edit survives restoration.");
     }
 
     [HideFromIl2Cpp]
@@ -243,7 +203,7 @@ public sealed class RuntimeProbe : MonoBehaviour
 
     public void OnGUI()
     {
-        if (_stage < 1 || _stage >= 5 || _done || WorldManager.instance || WorldManager.localPlayerCharacter) return;
+        if (_stage < 1 || _stage >= 4 || _done || WorldManager.instance || WorldManager.localPlayerCharacter) return;
         var matrix = GUI.matrix; var color = GUI.color;
         try
         {
@@ -381,11 +341,7 @@ public sealed class RuntimeProbe : MonoBehaviour
     }
 
     [HideFromIl2Cpp]
-    private static float Average(Color[] pixels) => pixels.Average(c => (c.r + c.g + c.b) / 3);
-    [HideFromIl2Cpp]
     private static bool HasVariation(Color[] pixels) => pixels.Max(c => c.r + c.g + c.b) - pixels.Min(c => c.r + c.g + c.b) > 0.08f;
-    [HideFromIl2Cpp]
-    private static bool Equal(float[] a, float[] b) => a.Zip(b).All(pair => Math.Abs(pair.First - pair.Second) < 0.001f);
 
     [HideFromIl2Cpp]
     private void Record(string name, bool passed, string detail)
@@ -400,7 +356,7 @@ public sealed class RuntimeProbe : MonoBehaviour
     {
         _previewMarkers?.Reset();
         _previewIcons?.Dispose();
-        _night.Dispose(); _map.Dispose();
+        _map.Dispose();
         if (_view) _view!.targetTexture = null;
         if (_viewTexture) { _viewTexture!.Release(); Object.Destroy(_viewTexture); }
         if (_root) Object.Destroy(_root);

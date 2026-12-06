@@ -65,9 +65,6 @@ internal sealed class DesktopBridge : IDisposable
             switch (request.Operation)
             {
                 case "options": settings.Apply(request.Options); _message = "设置已应用并保存"; break;
-                case "off":
-                    var options = settings.Snapshot(); options.Night = options.Movement = false;
-                    settings.Apply(options); _message = "夜视与移动增强已关闭"; break;
                 case "clear-pins": clearPins(); _message = "本次游戏的自定义标记已清除"; break;
             }
         }

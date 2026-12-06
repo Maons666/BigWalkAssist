@@ -5,8 +5,6 @@ namespace BigWalk.Assist;
 
 public sealed partial class AssistBehaviour : MonoBehaviour
 {
-    private readonly Movement _movement = new();
-    private readonly NightVision _night = new();
     private readonly MinimapCamera _mapCamera = new();
     private readonly WorldMarkers _markers = new();
     private readonly MapIcons _mapIcons = new();
@@ -42,7 +40,6 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         Run("session", RefreshSession);
         Run("hotkeys", ReadKeys);
         Run("desktop", () => _desktop.Tick(S, _player, _markers.Teammates.Count, _markers.Goals.Count, ClearPins));
-        Run("movement", () => _movement.Tick(_player, S.Movement.Value, S.Speed.Value, S.Jump.Value));
     }
 
     public void LateUpdate()
@@ -50,7 +47,6 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         if (_player) Run("markers", () => _markers.Tick(_player!));
         if (_mapOpen && (!S.Map.Value || !_player)) CloseMap();
         if (_mapOpen && _prepareMap) Run("map view", PrepareWorldMap);
-        Run("night vision", () => _night.Tick(_mainCamera, S.Night.Value && _player, S.Brightness.Value));
         Run("map terrain", () => _mapCamera.Tick(_player ? new Vector3(_mapView.X, Position(_player!).y, _mapView.Z) : null,
             _mainCamera, _mapOpen && S.Terrain.Value, _mapView.Radius, _yaw, CurrentMapAspect()));
         if (_mapOpen)
@@ -68,8 +64,6 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         if (id != _worldId)
         {
             CloseMap();
-            _movement.Restore();
-            _night.Dispose();
             _mapCamera.Dispose();
             _markers.Reset();
             _mapView.Reset();
@@ -80,7 +74,7 @@ public sealed partial class AssistBehaviour : MonoBehaviour
             _yaw = 0;
             _selfHeading = 0;
             if (world) _yaw = GPSTracker.ToNorth().eulerAngles.y;
-            Plugin.Logger.LogInfo(world ? "World entered. Waiting for local player." : "World exited; local effects restored.");
+            Plugin.Logger.LogInfo(world ? "World entered. Waiting for local player." : "World exited; map view and markers cleared.");
         }
         _player = world ? WorldManager.localPlayerCharacter : null;
         _mainCamera = world && world.playerCameraReferences ? world.playerCameraReferences.playerCamera : null;
@@ -95,8 +89,6 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         {
             if (_mapOpen) CloseMap(); else OpenMap();
         }
-        if (Input.GetKeyDown(S.NightKey.Value)) { S.Night.Value = !S.Night.Value; Notify($"夜视：{OnOff(S.Night.Value)}"); }
-        if (Input.GetKeyDown(S.MovementKey.Value)) { S.Movement.Value = !S.Movement.Value; Notify($"移动增强：{OnOff(S.Movement.Value)}"); }
         if (Input.GetKeyDown(S.PinKey.Value) && _player)
         {
             var position = Position(_player!);
@@ -166,8 +158,6 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     {
         Run("desktop close", _desktop.Dispose);
         Run("close map", CloseMap);
-        Run("restore movement", _movement.Restore);
-        Run("dispose night vision", _night.Dispose);
         Run("dispose minimap", _mapCamera.Dispose);
         Run("dispose map icons", _mapIcons.Dispose);
         if (_font) UnityEngine.Object.Destroy(_font);
@@ -200,6 +190,4 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     internal static Vector3 Position(PlayerCharacter p) => p.kernal ? p.kernal.position : p.transform.position;
     [HideFromIl2Cpp]
     private void Notify(string text) { _notice = text; _noticeUntil = Time.unscaledTime + 4; }
-    [HideFromIl2Cpp]
-    private static string OnOff(bool enabled) => enabled ? "开启" : "关闭";
 }

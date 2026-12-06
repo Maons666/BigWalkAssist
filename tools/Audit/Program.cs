@@ -5,10 +5,17 @@ foreach (var directory in args.Skip(1)) resolver.AddSearchDirectory(Path.GetFull
 using var module = ModuleDefinition.ReadModule(args[0], new ReaderParameters { AssemblyResolver = resolver });
 var seen = new HashSet<string>();
 var issues = new HashSet<string>();
+var removedTypes = new HashSet<string> { "BigWalk.Assist.Movement", "BigWalk.Assist.TuningOverride", "BigWalk.Assist.NightVision" };
+foreach (var type in module.Types.SelectMany(Flatten))
+    if (removedTypes.Contains(type.FullName)) issues.Add($"NON-MAP FEATURE: {type.FullName}");
+foreach (var type in module.GetTypeReferences())
+    if (type.FullName is "PlayerTunings" or "UnityEngine.Light" or "UnityEngine.Rendering.Universal.ColorAdjustments")
+        issues.Add($"NON-MAP REFERENCE: {type.FullName}");
 foreach (var type in module.Types.SelectMany(Flatten))
     foreach (var method in type.Methods.Where(m => m.HasBody)) Check(method, method.FullName, 0);
 foreach (var issue in issues) Console.WriteLine(issue);
 Console.WriteLine($"Audited {seen.Count} methods; {issues.Count} stripped, missing or unsafe Unity calls.");
+if (issues.Count == 0) Console.WriteLine("PASS: map-only assembly has no enhancement types, player tuning, lights or exposure references.");
 return issues.Count == 0 ? 0 : 1;
 
 void Check(MethodDefinition method, string path, int depth)
