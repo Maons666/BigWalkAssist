@@ -20,6 +20,7 @@ namespace BigWalk.Desktop
             Directory.CreateDirectory(fixture);
             try
             {
+                Check("desktop and embedded payload edition match", Installer.Manifest().Version == ReleaseInfo.Version);
                 var options = new AssistOptions(); Check("default map features enabled", options.Map && options.Terrain && options.Team && options.Goals && options.Keys);
                 Check("legacy options enable key markers", Json.Parse<AssistOptions>("{\"Map\":true}").Keys);
                 options.Keys = false; Check("key marker toggle serialization", !Json.Parse<AssistOptions>(Json.Serialize(options)).Keys);

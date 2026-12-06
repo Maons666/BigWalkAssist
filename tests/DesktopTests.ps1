@@ -4,7 +4,7 @@ param([string]$GamePath, [switch]$CoreOnly)
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $game = ''
 if (-not $CoreOnly) { $game = Get-BigWalkPath $GamePath; Assert-BigWalkClosed }
-$releaseVersion = [regex]::Match((Get-Content -LiteralPath (Join-Path $projectRoot 'shared\DesktopProtocol.cs') -Raw -Encoding UTF8), 'const string Version = "([0-9.]+)"').Groups[1].Value
+$releaseVersion = Get-BigWalkReleaseVersion
 $frameworkPath = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $buildRoot = Join-Path $projectRoot '.local\desktop-build'
 $testExe = Join-Path $buildRoot 'DesktopTests.exe'

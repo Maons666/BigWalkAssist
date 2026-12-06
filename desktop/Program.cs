@@ -6,11 +6,12 @@ using System.Threading;
 using System.Windows.Forms;
 using BigWalk.Shared;
 
-[assembly: AssemblyTitle("Big Walk Map")]
-[assembly: AssemblyDescription("Big Walk 纯地图助手 · 独立桌面程序")]
-[assembly: AssemblyProduct("Big Walk Map")]
-[assembly: AssemblyVersion("0.4.0.0")]
-[assembly: AssemblyFileVersion("0.4.0.0")]
+[assembly: AssemblyTitle(ReleaseInfo.ProductName)]
+[assembly: AssemblyDescription("Big Walk Assist 的 Map 地图子版 · 独立桌面程序")]
+[assembly: AssemblyProduct("Big Walk Assist")]
+[assembly: AssemblyVersion(ReleaseInfo.AssemblyVersion)]
+[assembly: AssemblyFileVersion(ReleaseInfo.AssemblyVersion)]
+[assembly: AssemblyInformationalVersion(ReleaseInfo.Version)]
 
 namespace BigWalk.Desktop
 {
@@ -30,9 +31,9 @@ namespace BigWalk.Desktop
             bool created;
             using (var mutex = new Mutex(true, "Local\\BigWalkMap.Desktop." + Environment.UserName, out created))
             {
-                if (!created) { MessageBox.Show("Big Walk Map 已在运行，请切换到已有窗口。", "Big Walk Map"); return; }
+                if (!created) { MessageBox.Show("地图子版已在运行，请切换到已有窗口。", ReleaseInfo.ProductName); return; }
                 Application.ThreadException += delegate(object sender, ThreadExceptionEventArgs e)
-                { MessageBox.Show(e.Exception.GetBaseException().Message, "Big Walk Map", MessageBoxButtons.OK, MessageBoxIcon.Error); };
+                { MessageBox.Show(e.Exception.GetBaseException().Message, ReleaseInfo.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error); };
                 try { Application.Run(new MainForm(false)); }
                 catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
             }

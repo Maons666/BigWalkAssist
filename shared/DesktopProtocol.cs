@@ -8,7 +8,9 @@ namespace BigWalk.Shared
 {
     public static class ReleaseInfo
     {
-        public const string Version = "0.4.0";
+        public const string Version = "0.3.3-map.1";
+        public const string AssemblyVersion = "0.3.3.1";
+        public const string ProductName = "Big Walk Assist · Map";
         public const int Api = 2;
         public const string PluginId = "local.bigwalk.assist";
         public const string GameHash = "DF3F2DA21746121CFA3E1936615082492AED0B4DF8D6AF14FB70D960D035C478";

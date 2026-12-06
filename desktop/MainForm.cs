@@ -44,7 +44,7 @@ namespace BigWalk.Desktop
             }
             model = preferences.Draft ?? new AssistOptions(); dirty = preferences.DraftPending;
             link.GamePath = preferences.GamePath;
-            Text = "Big Walk Map · 地图助手";
+            Text = ReleaseInfo.ProductName;
             FormBorderStyle = FormBorderStyle.None;
             Padding = new Padding(1);
             StartPosition = FormStartPosition.CenterScreen;
@@ -90,7 +90,7 @@ namespace BigWalk.Desktop
             side.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             shell.Controls.Add(side, 0, 0);
             var brand = Label("BIG WALK", 22, true); brand.MouseDown += DragWindow; side.Controls.Add(brand, 0, 0);
-            var version = Label("纯地图版  /  v" + ReleaseInfo.Version, 10, false); version.MouseDown += DragWindow; side.Controls.Add(version, 0, 1);
+            var version = Label("地图子版  /  v" + ReleaseInfo.Version, 9, false); version.MouseDown += DragWindow; side.Controls.Add(version, 0, 1);
             side.Controls.Add(Label("游戏目录", 9, true), 0, 2);
             pathBox = new TextBox { Text = preview ? "Steam\\steamapps\\common\\Big Walk" : link.GamePath, ReadOnly = true,
                 Multiline = true, Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle, BackColor = Color.FromArgb(240, 244, 236), Margin = new Padding(0, 0, 0, 10), AccessibleName = "游戏目录" };
@@ -208,7 +208,7 @@ namespace BigWalk.Desktop
                 ? "组件 v" + link.State.Version + "    队友 " + link.State.Teammates + "    已知目标 " + link.State.Goals
                     + "\n" + (dirty ? "当前有暂存设置，应用后会同步到游戏。" : "设置实时应用。游戏内按 M 打开 / 收起大地图。")
                 : (link.Error ?? (componentCurrent ? "组件已就绪。从 Steam 启动游戏后会自动连接。" : "先安装 / 更新组件，再从 Steam 启动游戏。"));
-            installed.Text = componentCurrent ? "● 组件 v" + ReleaseInfo.Version + " 已就绪" : "○ 组件尚未安装或需要更新";
+            installed.Text = componentCurrent ? "● 地图子版组件已就绪" : "○ 组件尚未安装或需要更新";
             bool game = AppPaths.IsGame(link.GamePath);
             browse.Enabled = !busy; install.Enabled = !busy && game;
             launch.Enabled = !busy && game && componentCurrent;

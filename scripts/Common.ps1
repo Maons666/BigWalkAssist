@@ -1,6 +1,13 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+function Get-BigWalkReleaseVersion {
+    $source = Join-Path (Split-Path $PSScriptRoot -Parent) 'shared\DesktopProtocol.cs'
+    $version = [regex]::Match((Get-Content -LiteralPath $source -Raw -Encoding UTF8), 'const string Version = "([^"]+)"').Groups[1].Value
+    if ($version -notmatch '^\d+\.\d+\.\d+(?:-[a-z][a-z0-9]*\.[1-9]\d*)?$') { throw 'Invalid main or sub-edition release version.' }
+    return $version
+}
+
 function Get-BigWalkPath([string]$ExplicitPath) {
     if ($ExplicitPath) { return (Resolve-Path -LiteralPath $ExplicitPath).Path }
     if ($env:BIGWALK_PATH) { return (Resolve-Path -LiteralPath $env:BIGWALK_PATH).Path }

@@ -1,10 +1,21 @@
-# Big Walk Map
+# Big Walk Assist · Map
 
-Big Walk 的 Windows **纯地图助手**。当前版本 **0.4.0 测试版**，单文件 EXE 内置游戏组件与加载器，负责安装、更新、卸载和地图设置。
+**Map 是 Big Walk Assist 主程序的地图子版**，可作为独立 EXE 使用。当前完整版主版本为 **v0.3.3**，地图子版为 **v0.3.3-map.1 测试版**。单文件 EXE 内置游戏组件与加载器，负责安装、更新、卸载和地图设置。
 
 本版已删除夜视、移动和跳跃增强的实现、参数与 F8 / F9 快捷键。保留 M 大地图、谜题与钥匙机关标记、地图内队友位置、自定义标点和本局视图记忆。
 
-**[下载纯地图版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.4.0/BigWalkMap-v0.4.0.exe)** · [发布说明与校验文件](https://github.com/Maons666/BigWalkAssist/releases/tag/v0.4.0)
+**[下载地图子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.3-map.1/BigWalkAssist-v0.3.3-map.1.exe)** · [地图子版发布说明](https://github.com/Maons666/BigWalkAssist/releases/tag/v0.3.3-map.1) · [完整版 v0.3.3](https://github.com/Maons666/BigWalkAssist/releases/tag/v0.3.3)
+
+## 版本编号
+
+| 程序 | 编号示例 | 含义 |
+| --- | --- | --- |
+| 完整版主程序 | `v0.3.3` | 主版本号，不加功能后缀 |
+| 地图子版 | `v0.3.3-map.1` | 基于主版 0.3.3 的地图子版，第 1 次发行 |
+| 地图子版独立修订 | `v0.3.3-map.2` | 主版基线不变，只增加地图子版修订号；示例，尚未发布 |
+| 跟随新主版更新 | `v0.3.4-map.1` | 基于主版 0.3.4 重新发布；示例，尚未发布 |
+
+原 `v0.4.0` 是地图版采用独立编号时的历史发行，保留原标签和附件；现在统一归入 `v0.3.3-map.1` 命名体系。当前分支为 Map 子版源码，完整版源码可查看 `v0.3.3` 标签。完整规则见 [版本规范](VERSIONING.md)。
 
 适配 Big Walk v1.6.0 (2609301522)、Steam build **25723723**、Unity **6000.3.17f1**、Windows x64。
 
@@ -38,7 +49,7 @@ Big Walk 的 Windows **纯地图助手**。当前版本 **0.4.0 测试版**，�
 
 ## 使用与更新
 
-1. 关闭游戏与旧版 EXE，打开 `BigWalkMap-v0.4.0.exe`。程序自动查找 Steam 游戏目录，也可手动选择 `Big Walk.exe`。
+1. 关闭游戏与旧版 EXE，打开 `BigWalkAssist-v0.3.3-map.1.exe`。程序自动查找 Steam 游戏目录，也可手动选择 `Big Walk.exe`。
 2. 点击“安装 / 更新组件”。安装会将本机已有的 Big Walk Assist 组件替换为纯地图版，保留地图设置与存档。
 3. 点击“从 Steam 启动”，进入房间后按 **M** 打开地图。地图开关与筛选统一在 EXE 中调整。
 

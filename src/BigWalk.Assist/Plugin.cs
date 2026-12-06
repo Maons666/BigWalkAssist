@@ -4,7 +4,7 @@ using BepInEx.Unity.IL2CPP;
 
 namespace BigWalk.Assist;
 
-[BepInPlugin(Id, "Big Walk Map", Version)]
+[BepInPlugin(Id, BigWalk.Shared.ReleaseInfo.ProductName, Version)]
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "local.bigwalk.assist";
@@ -18,7 +18,7 @@ public sealed class Plugin : BasePlugin
         Logger = Log;
         Options = new Settings(Config);
         _behaviour = AddComponent<AssistBehaviour>();
-        Log.LogInfo($"Big Walk Map {Version} loaded (map-only edition). M world map / F10 pin. Settings are in the desktop EXE.");
+        Log.LogInfo($"{BigWalk.Shared.ReleaseInfo.ProductName} {Version} loaded (map-only edition). M world map / F10 pin. Settings are in the desktop EXE.");
     }
 
     public override bool Unload()

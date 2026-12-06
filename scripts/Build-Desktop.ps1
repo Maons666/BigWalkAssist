@@ -6,7 +6,7 @@ Push-Location $projectRoot
 try {
     if (-not $SkipPluginBuild) { & "$PSScriptRoot\Build.ps1" }
     & "$PSScriptRoot\Package.ps1"
-    $releaseVersion = [regex]::Match((Get-Content -LiteralPath shared\DesktopProtocol.cs -Raw -Encoding UTF8), 'const string Version = "([0-9.]+)"').Groups[1].Value
+    $releaseVersion = Get-BigWalkReleaseVersion
     $package = Join-Path $projectRoot "dist\BigWalkAssist-$releaseVersion"
     $payload = Join-Path $projectRoot "dist\BigWalkAssist-$releaseVersion.zip"
     $outputRoot = Join-Path $projectRoot '.local\desktop-build'
@@ -22,12 +22,12 @@ try {
     $manifest = Join-Path $outputRoot 'payload-manifest.json'
     [pscustomobject]@{ Version=$releaseVersion; Files=$files } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifest -Encoding UTF8
     $notices = Join-Path $outputRoot 'notices.txt'
-    $parts = @('README.md','VALIDATION.md','THIRD-PARTY-NOTICES.md','licenses\BepInEx-LGPL-2.1.txt','licenses\Il2CppInterop-LGPL-3.0.txt') | ForEach-Object { Get-Content -LiteralPath (Join-Path $projectRoot $_) -Raw -Encoding UTF8 }
+    $parts = @('README.md','VERSIONING.md','VALIDATION.md','THIRD-PARTY-NOTICES.md','licenses\BepInEx-LGPL-2.1.txt','licenses\Il2CppInterop-LGPL-3.0.txt') | ForEach-Object { Get-Content -LiteralPath (Join-Path $projectRoot $_) -Raw -Encoding UTF8 }
     [IO.File]::WriteAllText($notices, ($parts -join "`r`n`r`n"), (New-Object Text.UTF8Encoding($false)))
     $frameworkPath = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
     $releaseOutput = if ([IO.Path]::IsPathRooted($OutputDirectory)) { $OutputDirectory } else { Join-Path $projectRoot $OutputDirectory }
     New-Item -ItemType Directory -Path $releaseOutput -Force | Out-Null
-    $exe = Join-Path $releaseOutput "BigWalkMap-v$releaseVersion.exe"
+    $exe = Join-Path $releaseOutput "BigWalkAssist-v$releaseVersion.exe"
     $arguments = @('/nologo','/noconfig','/nostdlib+','/target:winexe','/platform:x64','/optimize+','/codepage:65001',
         "/out:$exe", "/win32manifest:$projectRoot\desktop\app.manifest", "/resource:$payload,BigWalk.Payload.zip", "/resource:$manifest,BigWalk.PayloadManifest.json", "/resource:$notices,BigWalk.Notices.txt")
     foreach ($assembly in @('mscorlib','System','System.Core','Accessibility','System.Drawing','System.Windows.Forms','System.Web.Extensions','System.IO.Compression','System.IO.Compression.FileSystem')) {
