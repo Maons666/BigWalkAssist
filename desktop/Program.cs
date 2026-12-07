@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using BigWalk.Shared;
 
 [assembly: AssemblyTitle(ReleaseInfo.ProductName)]
-[assembly: AssemblyDescription("Big Walk Assist 的 Map 地图子版 · 独立桌面程序")]
+[assembly: AssemblyDescription(ReleaseInfo.ProductName + " · 独立桌面程序")]
 [assembly: AssemblyProduct("Big Walk Assist")]
 [assembly: AssemblyVersion(ReleaseInfo.AssemblyVersion)]
 [assembly: AssemblyFileVersion(ReleaseInfo.AssemblyVersion)]
@@ -29,9 +29,9 @@ namespace BigWalk.Desktop
             }
             if (args.Length == 2 && args[0] == "--profile") AppPaths.UserDirectory = Path.GetFullPath(args[1]);
             bool created;
-            using (var mutex = new Mutex(true, "Local\\BigWalkMap.Desktop." + Environment.UserName, out created))
+            using (var mutex = new Mutex(true, "Local\\BigWalkAssist.Desktop." + ReleaseInfo.Edition + "." + Environment.UserName, out created))
             {
-                if (!created) { MessageBox.Show("地图子版已在运行，请切换到已有窗口。", ReleaseInfo.ProductName); return; }
+                if (!created) { MessageBox.Show(ReleaseInfo.EditionLabel + "已在运行，请切换到已有窗口。", ReleaseInfo.ProductName); return; }
                 Application.ThreadException += delegate(object sender, ThreadExceptionEventArgs e)
                 { MessageBox.Show(e.Exception.GetBaseException().Message, ReleaseInfo.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error); };
                 try { Application.Run(new MainForm(false)); }

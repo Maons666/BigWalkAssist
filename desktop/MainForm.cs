@@ -25,9 +25,12 @@ namespace BigWalk.Desktop
         private bool syncing, busy, dirty, componentCurrent;
         private int revision;
         private DateTime applyAt = DateTime.MaxValue, noticeUntil, inspectAt;
-        private Label connection, detail, footer, installed;
+        private Label connection, detail, footer, installed, laserStatus;
         private TextBox pathBox;
-        private Button install, launch, uninstall, browse, apply, clear;
+        private Button install, launch, uninstall, browse, apply, recall;
+#if !LASER_ONLY
+        private Button clear;
+#endif
 
         public MainForm(bool renderOnly)
         {
@@ -42,14 +45,18 @@ namespace BigWalk.Desktop
                 } catch { }
                 if (!AppPaths.IsGame(preferences.GamePath)) preferences.GamePath = AppPaths.FindGame();
             }
-            model = preferences.Draft ?? new AssistOptions(); dirty = preferences.DraftPending;
+            model = preferences.Draft ?? new AssistOptions(); model.Normalize(); dirty = preferences.DraftPending;
             link.GamePath = preferences.GamePath;
             Text = ReleaseInfo.ProductName;
             FormBorderStyle = FormBorderStyle.None;
             Padding = new Padding(1);
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96, 96);
+#if LASER_ONLY
             ClientSize = new Size(760, 650); MinimumSize = new Size(740, 620);
+#else
+            ClientSize = new Size(1100, 780); MinimumSize = new Size(1060, 740);
+#endif
             BackColor = Color.FromArgb(241, 244, 239); ForeColor = Forest;
             Font = new Font("Microsoft YaHei UI", 9f); Icon = SystemIcons.Application;
             BuildLayout(); RefreshEditors(); RefreshState();
@@ -90,7 +97,7 @@ namespace BigWalk.Desktop
             side.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             shell.Controls.Add(side, 0, 0);
             var brand = Label("BIG WALK", 22, true); brand.MouseDown += DragWindow; side.Controls.Add(brand, 0, 0);
-            var version = Label("地图子版  /  v" + ReleaseInfo.Version, 9, false); version.MouseDown += DragWindow; side.Controls.Add(version, 0, 1);
+            var version = Label(ReleaseInfo.EditionLabel + "  /  v" + ReleaseInfo.Version, 9, false); version.MouseDown += DragWindow; side.Controls.Add(version, 0, 1);
             side.Controls.Add(Label("游戏目录", 9, true), 0, 2);
             pathBox = new TextBox { Text = preview ? "Steam\\steamapps\\common\\Big Walk" : link.GamePath, ReadOnly = true,
                 Multiline = true, Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle, BackColor = Color.FromArgb(240, 244, 236), Margin = new Padding(0, 0, 0, 10), AccessibleName = "游戏目录" };
@@ -100,7 +107,12 @@ namespace BigWalk.Desktop
             launch = Button("从 Steam 启动", delegate { Launch(); }, false); side.Controls.Add(launch, 0, 6);
             uninstall = Button("卸载本插件", async delegate { await Deploy(true); }, false); side.Controls.Add(uninstall, 0, 7);
             installed = Label("正在检查组件…", 8.5f, false); installed.ForeColor = Muted; side.Controls.Add(installed, 0, 8);
-            var keys = Label("游戏内快捷键\n\nM      打开 / 收起大地图\nF10   在瞄准位置打点", 9, false); keys.ForeColor = Muted; keys.TextAlign = ContentAlignment.TopLeft;
+#if LASER_ONLY
+            const string shortcuts = "游戏内快捷键\n\nL      取出 / 收回激光笔\n互动时自动收回";
+#else
+            const string shortcuts = "L  激光笔    M  大地图\nF8  夜视    F9  移动辅助\nF10  在瞄准位置打点";
+#endif
+            var keys = Label(shortcuts, 9, false); keys.ForeColor = Muted; keys.TextAlign = ContentAlignment.TopLeft;
             side.Controls.Add(keys, 0, 9);
             var about = Button("使用说明与许可", delegate { About(); }, false); about.Height = 32; about.Dock = DockStyle.Bottom; side.Controls.Add(about, 0, 10);
 
@@ -121,8 +133,12 @@ namespace BigWalk.Desktop
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             main.Controls.Add(grid, 0, 2);
-
+#if !LASER_ONLY
+            grid.ColumnCount = 2; grid.RowCount = 2;
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            grid.RowStyles.Clear(); grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 280)); grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             FlowLayoutPanel map = Card("大地图与队友", "M 打开地图，滚轮 / 滑条缩放，拖拽平移。", Padding.Empty); grid.Controls.Add(map.Parent, 0, 0);
+            map.Parent.Margin = new Padding(0, 0, 12, 0); grid.SetRowSpan(map.Parent, 2);
             Toggle(map, "启用 M 键大地图", () => model.Map, v => model.Map = v);
             Toggle(map, "地图地形底图", () => model.Terrain, v => model.Terrain = v);
             Toggle(map, "谜题奖励部件", () => model.Goals, v => model.Goals = v);
@@ -132,13 +148,39 @@ namespace BigWalk.Desktop
             Toggle(map, "队友实时位置", () => model.Team, v => model.Team = v);
             Hint(map, "同一房间记忆位置与缩放，退出房间后清除。\n定位自己只平移，显示全图可复位。");
             Hint(map, "功能设置实时同步到游戏。\n右键地图打点；离开房间后清除。");
-
+            FlowLayoutPanel travel = Card("夜视与移动", "按 F8 切换夜视，按 F9 切换移动辅助。", new Padding(0, 12, 0, 0)); grid.Controls.Add(travel.Parent, 1, 1);
+            Toggle(travel, "夜视补光", () => model.Night, v => model.Night = v);
+            Number(travel, "亮度", 0.5m, 3m, () => model.Brightness, v => model.Brightness = v);
+            Toggle(travel, "移动与跳跃增强", () => model.Movement, v => model.Movement = v);
+            Number(travel, "移动速度倍数", 1m, 3m, () => model.Speed, v => model.Speed = v);
+            Number(travel, "跳跃力度倍数", 1m, 2.5m, () => model.Jump, v => model.Jump = v);
+#endif
+            FlowLayoutPanel laser = Card("随身激光笔", "空手时按 L 取出，无需寻找或携带道具。", Padding.Empty);
+#if LASER_ONLY
+            grid.Controls.Add(laser.Parent, 0, 0);
+#else
+            grid.Controls.Add(laser.Parent, 1, 0);
+#endif
+            Toggle(laser, "启用随身激光笔", () => model.Laser, v => model.Laser = v);
+            laserStatus = new Label { Text = "等待进入房间", Width = 305, Height = 42, ForeColor = Forest, Margin = new Padding(0, 5, 0, 0) };
+            laser.Controls.Add(laserStatus);
+            Hint(laser, "再次按 L、与其他物品互动或离开房间时收回。\n收回后消失，不会掉落在地上。");
+            Hint(laser, "队友互相看见光束，需要双方使用 Steam 并安装\n本版助手。未安装插件的队友看不见临时激光笔。");
             var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(0, 8, 0, 0), Margin = Padding.Empty };
+#if !LASER_ONLY
+            actions.ColumnCount = 3;
+            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+#endif
             for (int i = 0; i < 2; i++) actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             apply = Button("应用设置", delegate { SendOptions(); }, true);
+            recall = Button("收回激光笔", delegate { Send("recall-laser"); }, false);
+            apply.Margin = new Padding(0, 0, 10, 0); recall.Margin = Padding.Empty;
+            actions.Controls.Add(apply, 0, 0); actions.Controls.Add(recall, 1, 0);
+#if !LASER_ONLY
             clear = Button("清除自定义标记", delegate { Send("clear-pins"); }, false);
-            apply.Margin = new Padding(0, 0, 10, 0); clear.Margin = Padding.Empty;
-            actions.Controls.Add(apply, 0, 0); actions.Controls.Add(clear, 1, 0); main.Controls.Add(actions, 0, 3);
+            clear.Margin = new Padding(10, 0, 0, 0); actions.Controls.Add(clear, 2, 0);
+#endif
+            main.Controls.Add(actions, 0, 3);
 
             footer = Label("离线可暂存设置；连接后点击“应用设置”。关闭本程序不会停用游戏内插件。", 9, false);
             footer.BackColor = Color.FromArgb(230, 236, 226); footer.Padding = new Padding(20, 0, 20, 0); footer.ForeColor = Muted;
@@ -162,6 +204,17 @@ namespace BigWalk.Desktop
         }
         private void Hint(FlowLayoutPanel panel, string text)
         { panel.Controls.Add(new Label { Text = text, Width = 305, Height = 44, ForeColor = Muted, Font = new Font(Font.FontFamily, 8), Margin = new Padding(0, 9, 0, 0) }); }
+#if !LASER_ONLY
+        private void Number(FlowLayoutPanel panel, string title, decimal min, decimal max, Func<float> read, Action<float> write)
+        {
+            var row = new Panel { Width = 302, Height = 30, Margin = Padding.Empty };
+            row.Controls.Add(new Label { Text = title, Width = 200, Height = 26, TextAlign = ContentAlignment.MiddleLeft });
+            var number = new NumericUpDown { Left = 218, Top = 1, Width = 78, DecimalPlaces = 1, Increment = 0.1m, Minimum = min, Maximum = max, AccessibleName = title };
+            number.ValueChanged += delegate { if (!syncing) { write((float)number.Value); Changed(); } };
+            bindings.Add(delegate { number.Value = Math.Max(min, Math.Min(max, (decimal)read())); });
+            editors.Add(number); row.Controls.Add(number); panel.Controls.Add(row);
+        }
+#endif
         private void RefreshEditors()
         {
             syncing = true;
@@ -184,7 +237,7 @@ namespace BigWalk.Desktop
                 bool success; string message;
                 if (link.Receive(out success, out message))
                 {
-                    if (success && link.PendingRevision == revision && link.PendingOperation != "clear-pins") dirty = false;
+                    if (success && link.PendingRevision == revision && link.PendingOperation == "options") dirty = false;
                     if (!success) applyAt = DateTime.MaxValue;
                     link.ClearPending(); Note(message, !success); SavePreferences();
                 }
@@ -205,16 +258,23 @@ namespace BigWalk.Desktop
             connection.Text = busy ? "正在处理组件…" : online ? (link.State.InWorld ? "已连接 · 游戏中" : "已连接 · 主菜单") : "等待游戏连接";
             connection.ForeColor = online ? Forest : Muted;
             detail.Text = online
-                ? "组件 v" + link.State.Version + "    队友 " + link.State.Teammates + "    已知目标 " + link.State.Goals
-                    + "\n" + (dirty ? "当前有暂存设置，应用后会同步到游戏。" : "设置实时应用。游戏内按 M 打开 / 收起大地图。")
+                ? "组件 v" + link.State.Version
+#if !LASER_ONLY
+                    + "    队友 " + link.State.Teammates + "    已知目标 " + link.State.Goals
+#endif
+                    + "\n" + (dirty ? "当前有暂存设置，应用后会同步到游戏。" : "设置实时应用。游戏内按 L 取出 / 收回激光笔。")
                 : (link.Error ?? (componentCurrent ? "组件已就绪。从 Steam 启动游戏后会自动连接。" : "先安装 / 更新组件，再从 Steam 启动游戏。"));
-            installed.Text = componentCurrent ? "● 地图子版组件已就绪" : "○ 组件尚未安装或需要更新";
+            installed.Text = componentCurrent ? "● " + ReleaseInfo.EditionLabel + "组件已就绪" : "○ 组件尚未安装或需要更新";
+            laserStatus.Text = online ? link.State.LaserStatus : "等待游戏连接";
             bool game = AppPaths.IsGame(link.GamePath);
             browse.Enabled = !busy; install.Enabled = !busy && game;
             launch.Enabled = !busy && game && componentCurrent;
             uninstall.Enabled = !busy && game && File.Exists(Path.Combine(link.GamePath, ".bigwalk-assist-install.json"));
             apply.Enabled = !busy && online && link.PendingId == null;
+            recall.Enabled = !busy && online && link.PendingId == null && link.State.LaserActive;
+#if !LASER_ONLY
             clear.Enabled = !busy && online && link.PendingId == null && link.State.InWorld;
+#endif
             foreach (Control editor in editors) editor.Enabled = !busy;
             if (DateTime.UtcNow > noticeUntil)
             {

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BigWalk.Assist.RuntimeTests</AssemblyName><CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/BigWalk.Assist/BigWalk.Assist.csproj" Private="false" />
+    <Reference Include="../../.tools/bepinex/BepInEx/core/BepInEx.Core.dll" Private="false" />
+    <Reference Include="../../.tools/bepinex/BepInEx/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="../../.tools/bepinex/BepInEx/core/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="../../.tools/bepinex/BepInEx/core/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="../../.tools/bepinex/BepInEx/core/0Harmony.dll" Private="false" />
+    <Reference Include="../../.local/interop/*.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -20,7 +20,7 @@ internal sealed class DesktopBridge : IDisposable
     private string _lastId = "", _message = "桌面连接已就绪";
     private bool _lastOk;
 
-    public void Tick(Settings settings, bool inWorld, int teammates, int goals, Action clearPins)
+    public void Tick(Settings settings, bool inWorld, PocketLaser? laser, int teammates = 0, int goals = 0, Action? clearPins = null)
     {
         if (Time.unscaledTime >= _pollAt)
         {
@@ -32,7 +32,7 @@ internal sealed class DesktopBridge : IDisposable
                 if (written != _lastWrite)
                 {
                     _lastWrite = written;
-                    Process(AtomicFile.ReadText(requestPath, 16384), settings, clearPins);
+                    Process(AtomicFile.ReadText(requestPath, 16384), settings, laser, clearPins);
                     _publishAt = 0;
                 }
             }
@@ -43,12 +43,13 @@ internal sealed class DesktopBridge : IDisposable
         {
             Session = _session, Utc = DateTime.UtcNow.ToString("o"), ProcessId = Environment.ProcessId,
             Alive = true, InWorld = inWorld, Teammates = teammates, Goals = goals,
+            LaserActive = laser?.Active ?? false, LaserStatus = laser == null ? "激光笔组件未就绪" : laser.Status + "\n" + laser.PeerStatus,
             Options = settings.Snapshot(), LastCommandId = _lastId, LastCommandOk = _lastOk, Message = _message
         };
         Publish();
     }
 
-    private void Process(string raw, Settings settings, Action clearPins)
+    private void Process(string raw, Settings settings, PocketLaser? laser, Action? clearPins)
     {
         DesktopRequest? request;
         try { request = JsonSerializer.Deserialize<DesktopRequest>(raw, Json); }
@@ -65,7 +66,10 @@ internal sealed class DesktopBridge : IDisposable
             switch (request.Operation)
             {
                 case "options": settings.Apply(request.Options); _message = "设置已应用并保存"; break;
-                case "clear-pins": clearPins(); _message = "本次游戏的自定义标记已清除"; break;
+                case "recall-laser": laser?.Recall(); _message = "随身激光笔已收回"; break;
+#if !LASER_ONLY
+                case "clear-pins": clearPins?.Invoke(); _message = "本次游戏的自定义标记已清除"; break;
+#endif
             }
         }
         catch (Exception ex) { _lastOk = false; _message = "应用失败：" + ex.Message; }

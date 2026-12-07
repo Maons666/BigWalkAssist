@@ -9,6 +9,9 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     private readonly WorldMarkers _markers = new();
     private readonly MapIcons _mapIcons = new();
     private readonly DesktopBridge _desktop = new();
+    private readonly Movement _movement = new();
+    private readonly NightVision _night = new();
+    private PocketLaser? _laser;
     private bool _previousBackground, _backgroundCaptured;
     private readonly Dictionary<string, float> _errors = new();
     private PlayerCharacter? _player;
@@ -33,17 +36,22 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         _previousBackground = Application.runInBackground;
         _backgroundCaptured = true;
         Application.runInBackground = true;
+        Run("laser setup", () => _laser = new PocketLaser());
     }
 
     public void Update()
     {
         Run("session", RefreshSession);
         Run("hotkeys", ReadKeys);
-        Run("desktop", () => _desktop.Tick(S, _player, _markers.Teammates.Count, _markers.Goals.Count, ClearPins));
+        Run("desktop", () => _desktop.Tick(S, _player, _laser, _markers.Teammates.Count, _markers.Goals.Count, ClearPins));
+        Run("laser", () => _laser?.Tick(_player, _mainCamera, S.Laser.Value, S.LaserKey.Value, Notify));
+        Run("movement", () => _movement.Tick(_player, S.Movement.Value, S.Speed.Value, S.Jump.Value));
+        Run("night vision", () => _night.Tick(_mainCamera, S.Night.Value, S.Brightness.Value));
     }
 
     public void LateUpdate()
     {
+        Run("laser aim", () => _laser?.LateUpdate());
         if (_player) Run("markers", () => _markers.Tick(_player!));
         if (_mapOpen && (!S.Map.Value || !_player)) CloseMap();
         if (_mapOpen && _prepareMap) Run("map view", PrepareWorldMap);
@@ -63,6 +71,9 @@ public sealed partial class AssistBehaviour : MonoBehaviour
         var id = world ? world.GetInstanceID() : 0;
         if (id != _worldId)
         {
+            _laser?.Reset();
+            _movement.Restore();
+            _night.Dispose();
             CloseMap();
             _mapCamera.Dispose();
             _markers.Reset();
@@ -85,6 +96,8 @@ public sealed partial class AssistBehaviour : MonoBehaviour
     private void ReadKeys()
     {
         if (!Application.isFocused) return;
+        if (Input.GetKeyDown(S.NightKey.Value)) { S.Night.Value = !S.Night.Value; S.Save(); Notify(S.Night.Value ? "夜视已开启" : "夜视已关闭"); }
+        if (Input.GetKeyDown(S.MovementKey.Value)) { S.Movement.Value = !S.Movement.Value; S.Save(); Notify(S.Movement.Value ? "移动辅助已开启" : "移动辅助已关闭"); }
         if (Input.GetKeyDown(S.MapKey.Value))
         {
             if (_mapOpen) CloseMap(); else OpenMap();
@@ -156,6 +169,9 @@ public sealed partial class AssistBehaviour : MonoBehaviour
 
     public void OnDestroy()
     {
+        Run("laser close", () => _laser?.Dispose());
+        Run("restore movement", _movement.Restore);
+        Run("dispose night vision", _night.Dispose);
         Run("desktop close", _desktop.Dispose);
         Run("close map", CloseMap);
         Run("dispose minimap", _mapCamera.Dispose);

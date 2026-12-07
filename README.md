@@ -1,21 +1,32 @@
-# Big Walk Assist · Map
+# Big Walk Assist
 
-**Map 是 Big Walk Assist 主程序的地图子版**，可作为独立 EXE 使用。当前完整版主版本为 **v0.3.3**，地图子版为 **v0.3.3-map.1 测试版**。单文件 EXE 内置游戏组件与加载器，负责安装、更新、卸载和地图设置。
+Windows 单文件游戏助手。**v0.3.4 完整版**包含大地图、队友位置、夜视、移动／跳跃增强和随身激光笔；**v0.3.4-laser.1 激光笔子版**只包含激光笔。EXE 内置游戏组件与加载器，负责安装、更新、卸载和功能设置。这两个发行均为测试版。
 
-本版已删除夜视、移动和跳跃增强的实现、参数与 F8 / F9 快捷键。保留 M 大地图、谜题与钥匙机关标记、地图内队友位置、自定义标点和本局视图记忆。
+已有的纯地图子版 **v0.3.3-map.1** 保留原发行及功能，不随本次更新加入激光笔。子版可独立运行，同一游戏安装只能启用一种组件。
 
-**[下载地图子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.3-map.1/BigWalkAssist-v0.3.3-map.1.exe)** · [地图子版发布说明](https://github.com/Maons666/BigWalkAssist/releases/tag/v0.3.3-map.1) · [完整版 v0.3.3](https://github.com/Maons666/BigWalkAssist/releases/tag/v0.3.3)
+**[下载完整版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.4/BigWalkAssist-v0.3.4.exe)** · **[下载激光笔子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.4-laser.1/BigWalkAssist-v0.3.4-laser.1.exe)** · [地图子版](https://github.com/Maons666/BigWalkAssist/releases/tag/v0.3.3-map.1)
+
+## 随身激光笔
+
+- 空手时按 **L** 取出，再按 **L** 收回；拾取物品、互动机关、抱起队友、进入菜单或离开房间时自动收回。
+- 手中已有物品时不替换或丢弃该物品，提示先放下。桌面 EXE 可停用功能或立即收回。
+- 使用游戏当前场景中的原版激光笔外观与光束组件，生成仅由助手管理的临时对象。收回时销毁，不落地、不占用或搬走场景中的原有激光笔、不写入存档。
+- **Steam 队友双方均须安装 v0.3.4 完整版或 v0.3.4-laser.1 子版，才能互相看到临时激光笔及光束。** 未安装者看不见；不支持与主机平台玩家同步。两种新版使用同一激光笔协议。
+- 同步使用独立的 Steam 消息频道，仅接受当前房间玩家；断线时清除远端显示。不会注册或发送自定义 Mirror 游戏消息，也不会修改房间名称、密码或原版道具所有权。
+- 当前版本仍需在真实房间验收原版模型握持位置、互动覆盖和双机光束同步，具体已测项目见 [验证记录](VALIDATION.md)。
 
 ## 版本编号
 
 | 程序 | 编号示例 | 含义 |
 | --- | --- | --- |
 | 完整版主程序 | `v0.3.3` | 主版本号，不加功能后缀 |
+| 随身激光笔主版 | `v0.3.4` | 完整版加入随身激光笔 |
+| 激光笔子版 | `v0.3.4-laser.1` | 基于主版 0.3.4，只包含激光笔，第 1 次发行 |
 | 地图子版 | `v0.3.3-map.1` | 基于主版 0.3.3 的地图子版，第 1 次发行 |
 | 地图子版独立修订 | `v0.3.3-map.2` | 主版基线不变，只增加地图子版修订号；示例，尚未发布 |
 | 跟随新主版更新 | `v0.3.4-map.1` | 基于主版 0.3.4 重新发布；示例，尚未发布 |
 
-原 `v0.4.0` 是地图版采用独立编号时的历史发行，保留原标签和附件；现在统一归入 `v0.3.3-map.1` 命名体系。当前分支为 Map 子版源码，完整版源码可查看 `v0.3.3` 标签。完整规则见 [版本规范](VERSIONING.md)。
+原 `v0.4.0` 是地图版采用独立编号时的历史发行，保留原标签和附件；现归入 `v0.3.3-map.1` 命名体系。当前分支可构建 Full 和 Laser 两种版本，地图子版源码保留在对应标签。完整规则见 [版本规范](VERSIONING.md)。
 
 适配 Big Walk v1.6.0 (2609301522)、Steam build **25723723**、Unity **6000.3.17f1**、Windows x64。
 
@@ -49,26 +60,29 @@
 
 ## 使用与更新
 
-1. 关闭游戏与旧版 EXE，打开 `BigWalkAssist-v0.3.3-map.1.exe`。程序自动查找 Steam 游戏目录，也可手动选择 `Big Walk.exe`。
-2. 点击“安装 / 更新组件”。安装会将本机已有的 Big Walk Assist 组件替换为纯地图版，保留地图设置与存档。
-3. 点击“从 Steam 启动”，进入房间后按 **M** 打开地图。地图开关与筛选统一在 EXE 中调整。
+1. 关闭游戏与旧版 EXE，打开 `BigWalkAssist-v0.3.4.exe` 或 `BigWalkAssist-v0.3.4-laser.1.exe`。程序自动查找 Steam 游戏目录，也可手动选择 `Big Walk.exe`。
+2. 点击“安装 / 更新组件”。安装会将本机已有的 Big Walk Assist 组件替换为所选版本，保留配置与存档。
+3. 点击“从 Steam 启动”，进入房间后空手按 **L** 使用激光笔。所有开关统一在 EXE 中调整。
 
 | 快捷键 | 功能 |
 | --- | --- |
+| L | 取出／收回随身激光笔（两种新版） |
 | M | 打开／收起大地图 |
+| F8 | 开启／关闭夜视（完整版） |
+| F9 | 开启／关闭移动与跳跃增强（完整版） |
 | F10 | 在瞄准处打点；未命中时标在脚下 |
 
-窗口没有系统标题栏，可拖动左上方品牌文字或连接状态移动，右上角保留最小化和关闭按钮。桌面只显示地图设置；离线设置暂存，连接后点击“应用设置”。关闭 EXE 后，游戏内地图组件继续运行。
+M 与 F10 仅在含地图的版本中生效。窗口没有系统标题栏，可拖动左上方品牌文字或连接状态移动，右上角保留最小化和关闭按钮。离线设置暂存，连接后点击“应用设置”。关闭 EXE 后，游戏内组件继续运行。激光笔子版在编译时排除了地图、夜视、移动／跳跃代码和对应参数。
 
-纯地图版需要配套的 EXE 和游戏组件。旧版程序无法控制本版组件；0.3.x 发行文件仍保留在 [历史发布](https://github.com/Maons666/BigWalkAssist/releases)。
+需要配套的 EXE 和游戏组件；不同子版或版本不能互相控制。旧发行文件保留在 [历史发布](https://github.com/Maons666/BigWalkAssist/releases)。完整版夜视只在本机创建补光和曝光调整；移动辅助只修改本地角色参数，角色运动结果会照常被队友看见。
 
-配置在游戏目录 `BepInEx/config/local.bigwalk.assist.cfg`。桌面预设独立保存为 `%LOCALAPPDATA%/BigWalkAssist/desktop-map.json`，首次使用可继承旧 `desktop.json` 中的地图设置。连接仅通过本机文件，不监听网络端口。
+配置在游戏目录 `BepInEx/config/local.bigwalk.assist.cfg`。桌面预设分别保存为 `%LOCALAPPDATA%/BigWalkAssist/desktop-full.json` 和 `desktop-laser.json`，地图旧版仍使用 `desktop-map.json`。桌面与游戏之间通过本机文件连接；激光笔队友同步单独使用 Steam P2P 消息，不需要输入服务器地址。
 
 关闭游戏后，在 EXE 中点击“卸载本插件”。卸载器只删除清单中属于本插件且未被改动的文件；存在其他插件时保留共享加载器。配置、日志、生成缓存和存档保留。
 
 ## 验证与反馈
 
-编译、纯地图组件引用检查、地图导航、桌面安装器和隔离渲染记录见 [验证记录](VALIDATION.md)。真实房间内的奖励与钥匙状态、地形覆盖和多人同步仍需验收；模拟队友的绘制检查不能代替联机测试。
+编译、子版功能隔离、地图导航、激光笔协议、桌面安装器和隔离运行记录见 [验证记录](VALIDATION.md)。自动化协议测试不等于真实双机联机测试。
 
 可按顺序检查：M 打开全图 → 缩放／拖动 → 收起再打开，视图保持 → 定位自己，缩放保持 → 显示全图复位 → 退出再进房，首次打开显示全图。
 
@@ -76,16 +90,17 @@
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Prepare.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Desktop.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Desktop.ps1 -Edition Full
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Desktop.ps1 -Edition Laser
 ```
 
 `Prepare.ps1` 将校验过的工具下载到 `.tools`，从本机游戏生成 `.local/interop`。可用 `-GamePath` 或 `BIGWALK_PATH` 指定游戏目录。游戏程序集、元数据和生成引用不包含在仓库或发布包中。普通使用无需 Python 或 .NET SDK；EXE 使用 Windows .NET Framework。
 
-游戏组件在 `src/BigWalk.Assist`，桌面程序在 `desktop`，共享协议在 `shared`。`Build.ps1` 编译组件并运行导航、分类、纯地图边界和 Unity 兼容性检查；`Build-Desktop.ps1` 打包单文件 EXE 和校验文件。可用 `-OutputDirectory dist\release` 更换输出目录。
+游戏组件在 `src/BigWalk.Assist`，桌面程序在 `desktop`，共享协议在 `shared`。`Build.ps1 -Edition Full|Laser` 编译组件并运行导航、分类、激光笔协议、子版功能隔离和 Unity 兼容性检查；`Build-Desktop.ps1` 打包单文件 EXE 和校验文件。可用 `-OutputDirectory dist\release\full` 或 `dist\release\laser` 分开存放发行文件。
 
 图标原稿在 `assets/map-icons.svg`，没有使用 emoji、图标字体或第三方图标库。`Build-Icons.ps1` 自动生成带抗锯齿与深色描边的 96 像素透明贴图，随组件嵌入。
 
-`tests/MapGeometry` 验证导航、本局记忆、定位保持缩放和房间重置；`tests/DesktopTests.ps1` 验证协议与安装器，`-CoreOnly` 运行无需退出游戏的检查；`tests/RuntimeTests` 在实际 Unity 菜单中使用独立场景验证地图绘制。测试 DLL 不随安装包发布。桌面 `--render <图片路径>` 可离线预览界面。
+`tests/MapGeometry` 验证导航与本局记忆；`tests/LaserProtocol` 验证包边界、房间挑战、收回顺序与超时。`tests/DesktopTests.ps1 -Edition Full|Laser` 验证协议与安装器，`-CoreOnly` 运行无需退出游戏的检查。`tests/RuntimeTests` 验证隔离地图绘制，`tests/LaserRuntime` 在真实 Unity 主菜单的合成夹具中验证激光笔视觉对象、原生射线与清理。测试 DLL 不随安装包发布。桌面 `--render <图片路径>` 可离线预览界面。
 
 ## 依赖
 

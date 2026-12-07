@@ -1,12 +1,12 @@
 [CmdletBinding()]
-param()
+param([ValidateSet('Full','Laser')][string]$Edition = 'Full')
 . "$PSScriptRoot\Common.ps1"
 $root = Split-Path $PSScriptRoot -Parent
 $dist = Join-Path $root 'dist'
-$releaseVersion = Get-BigWalkReleaseVersion
+$releaseVersion = Get-BigWalkReleaseVersion $Edition
 $package = Join-Path $dist "BigWalkAssist-$releaseVersion"
 New-Item -ItemType Directory -Path $package,(Join-Path $package 'scripts'),(Join-Path $package 'BepInEx\plugins\BigWalk.Assist'),(Join-Path $package 'loader') -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $root 'src\BigWalk.Assist\bin\Release\net6.0\BigWalk.Assist.dll') -Destination (Join-Path $package 'BepInEx\plugins\BigWalk.Assist\BigWalk.Assist.dll') -Force
+Copy-Item -LiteralPath (Join-Path $root "src\BigWalk.Assist\bin\$Edition\Release\net6.0\BigWalk.Assist.dll") -Destination (Join-Path $package 'BepInEx\plugins\BigWalk.Assist\BigWalk.Assist.dll') -Force
 foreach ($name in @('Common.ps1','Install.ps1','Uninstall.ps1')) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $package "scripts\$name") -Force }
 foreach ($name in @('README.md','VERSIONING.md','VALIDATION.md','THIRD-PARTY-NOTICES.md','Install.cmd','Uninstall.cmd')) { Copy-Item -LiteralPath (Join-Path $root $name) -Destination (Join-Path $package $name) -Force }
 Get-ChildItem -LiteralPath (Join-Path $root '.tools\bepinex') -Force | Copy-Item -Destination (Join-Path $package 'loader') -Recurse -Force

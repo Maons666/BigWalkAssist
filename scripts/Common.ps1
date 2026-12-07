@@ -1,9 +1,12 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-function Get-BigWalkReleaseVersion {
+function Get-BigWalkReleaseVersion([ValidateSet('Full','Laser')][string]$Edition = 'Full') {
     $source = Join-Path (Split-Path $PSScriptRoot -Parent) 'shared\DesktopProtocol.cs'
-    $version = [regex]::Match((Get-Content -LiteralPath $source -Raw -Encoding UTF8), 'const string Version = "([^"]+)"').Groups[1].Value
+    $raw = Get-Content -LiteralPath $source -Raw -Encoding UTF8
+    $sections = [regex]::Match($raw, '(?s)#if LASER_ONLY(?<laser>.*?)#else(?<full>.*?)#endif')
+    $section = $sections.Groups[$Edition.ToLowerInvariant()].Value
+    $version = [regex]::Match($section, 'const string Version = "([^"]+)"').Groups[1].Value
     if ($version -notmatch '^\d+\.\d+\.\d+(?:-[a-z][a-z0-9]*\.[1-9]\d*)?$') { throw 'Invalid main or sub-edition release version.' }
     return $version
 }

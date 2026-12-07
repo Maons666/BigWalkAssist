@@ -1,0 +1,74 @@
+[
+  {
+    "name": "native_interaction_hooks",
+    "passed": true
+  },
+  {
+    "name": "loaded_template_discovery",
+    "passed": true
+  },
+  {
+    "name": "visual_only_no_gameplay_components",
+    "passed": true
+  },
+  {
+    "name": "cloned_colliders_disabled",
+    "passed": true
+  },
+  {
+    "name": "endpoint_remapped_into_clone",
+    "passed": true
+  },
+  {
+    "name": "aim_direction",
+    "passed": true
+  },
+  {
+    "name": "beam_diagnostic",
+    "passed": true,
+    "hit": "(20000.00, 0.00, 20004.50)",
+    "endpoint": "(20000.00, 0.00, 20004.50)",
+    "target": "(20000.00, 0.00, 20005.00)"
+  },
+  {
+    "name": "native_beam_raycast",
+    "passed": true
+  },
+  {
+    "name": "original_template_unchanged",
+    "passed": true
+  },
+  {
+    "name": "recall_hides_immediately",
+    "passed": true
+  },
+  {
+    "name": "repeated_recall_leaves_no_owned_objects",
+    "passed": true
+  },
+  {
+    "name": "recall_preserves_original_prop",
+    "passed": true
+  },
+  {
+    "name": "original_style_null_hit_marker_supported",
+    "passed": true
+  },
+  {
+    "name": "foreign_endpoint_rejected_and_hidden",
+    "passed": true
+  },
+  {
+    "name": "steam_identity_round_trip",
+    "passed": true
+  },
+  {
+    "name": "steam_receive_wrapper",
+    "skipped": true,
+    "detail": "Steamworks is not initialized in this menu session; live-room networking still requires testing."
+  },
+  {
+    "name": "failed_clone_cleanup",
+    "passed": true
+  }
+]

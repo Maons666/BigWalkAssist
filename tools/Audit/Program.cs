@@ -5,17 +5,22 @@ foreach (var directory in args.Skip(1)) resolver.AddSearchDirectory(Path.GetFull
 using var module = ModuleDefinition.ReadModule(args[0], new ReaderParameters { AssemblyResolver = resolver });
 var seen = new HashSet<string>();
 var issues = new HashSet<string>();
-var removedTypes = new HashSet<string> { "BigWalk.Assist.Movement", "BigWalk.Assist.TuningOverride", "BigWalk.Assist.NightVision" };
-foreach (var type in module.Types.SelectMany(Flatten))
-    if (removedTypes.Contains(type.FullName)) issues.Add($"NON-MAP FEATURE: {type.FullName}");
-foreach (var type in module.GetTypeReferences())
-    if (type.FullName is "PlayerTunings" or "UnityEngine.Light" or "UnityEngine.Rendering.Universal.ColorAdjustments")
-        issues.Add($"NON-MAP REFERENCE: {type.FullName}");
+var edition = module.GetType("BigWalk.Shared.ReleaseInfo").Fields.Single(f => f.Name == "Edition").Constant as string;
+if (edition == "laser")
+{
+    var excluded = new HashSet<string> { "Movement", "TuningOverride", "NightVision", "MapIcons", "MapMath", "WorldMapView", "WorldMarkers", "MinimapCamera", "MarkerCatalog" };
+    foreach (var type in module.Types.SelectMany(Flatten))
+        if (excluded.Contains(type.Name)) issues.Add($"NON-LASER FEATURE: {type.FullName}");
+    foreach (var type in module.GetTypeReferences())
+        if (type.FullName is "PlayerTunings" or "UnityEngine.Light" or "UnityEngine.Rendering.Universal.ColorAdjustments" or "UnityEngine.RenderTexture")
+            issues.Add($"NON-LASER REFERENCE: {type.FullName}");
+    if (module.Resources.Count != 0) issues.Add("Laser-only assembly contains unexpected embedded resources.");
+}
 foreach (var type in module.Types.SelectMany(Flatten))
     foreach (var method in type.Methods.Where(m => m.HasBody)) Check(method, method.FullName, 0);
 foreach (var issue in issues) Console.WriteLine(issue);
 Console.WriteLine($"Audited {seen.Count} methods; {issues.Count} stripped, missing or unsafe Unity calls.");
-if (issues.Count == 0) Console.WriteLine("PASS: map-only assembly has no enhancement types, player tuning, lights or exposure references.");
+if (issues.Count == 0) Console.WriteLine($"PASS: {edition} edition compatibility and feature isolation.");
 return issues.Count == 0 ? 0 : 1;
 
 void Check(MethodDefinition method, string path, int depth)

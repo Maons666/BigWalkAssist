@@ -1,12 +1,12 @@
 [CmdletBinding()]
-param([string]$GamePath, [switch]$WhatIf)
+param([string]$GamePath, [switch]$WhatIf, [ValidateSet('Full','Laser')][string]$Edition = 'Full')
 . "$PSScriptRoot\Common.ps1"
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $game = Get-BigWalkPath $GamePath
 Assert-BigWalkDirectory $game
 Assert-BigWalkClosed
 $packagePlugin = Join-Path $projectRoot 'BepInEx\plugins\BigWalk.Assist\BigWalk.Assist.dll'
-$buildPlugin = Join-Path $projectRoot 'src\BigWalk.Assist\bin\Release\net6.0\BigWalk.Assist.dll'
+$buildPlugin = Join-Path $projectRoot "src\BigWalk.Assist\bin\$Edition\Release\net6.0\BigWalk.Assist.dll"
 $plugin = if (Test-Path -LiteralPath $packagePlugin) { $packagePlugin } else { $buildPlugin }
 if (-not (Test-Path -LiteralPath $plugin)) { throw 'Build the plugin or extract a complete release package first.' }
 $loaderRoot = Join-Path $projectRoot '.tools\bepinex'
@@ -58,5 +58,5 @@ foreach ($item in $plan) {
     [pscustomobject]@{ PluginId = 'local.bigwalk.assist'; GamePath = $game; Files = @($records) } |
         ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $stateFile -Encoding UTF8
 }
-Write-Host 'Installed Big Walk Assist / Map. Start the game; M opens the map. Use the desktop EXE for settings.'
+Write-Host 'Installed Big Walk Assist. Start the game; L toggles the pocket laser. Use the matching desktop EXE for settings.'
 Write-Host 'The first launch generates IL2CPP interfaces and may take a few minutes.'

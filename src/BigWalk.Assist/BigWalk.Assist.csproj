@@ -6,23 +6,36 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>BigWalk.Assist</AssemblyName>
-    <Version>0.3.3-map.1</Version>
-    <AssemblyVersion>0.3.3.1</AssemblyVersion>
-    <FileVersion>0.3.3.1</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Edition Condition="'$(Edition)' == ''">Full</Edition>
+    <Version>0.3.4</Version>
+    <AssemblyVersion>0.3.4.0</AssemblyVersion>
+    <FileVersion>0.3.4.0</FileVersion>
+    <OutputPath>bin/$(Edition)/$(Configuration)/</OutputPath>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <BepInExCore Condition="'$(BepInExCore)' == ''">../../.tools/bepinex/BepInEx/core</BepInExCore>
     <InteropPath Condition="'$(InteropPath)' == ''">../../.local/interop</InteropPath>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Edition)' == 'Laser'">
+    <DefineConstants>$(DefineConstants);LASER_ONLY</DefineConstants>
+    <Version>0.3.4-laser.1</Version>
+    <AssemblyVersion>0.3.4.1</AssemblyVersion>
+    <FileVersion>0.3.4.1</FileVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Edition)' == 'Laser'">
+    <Compile Remove="AssistBehaviour.cs;AssistGui.cs;MapIcons.cs;MapMath.cs;MarkerCatalog.cs;MinimapCamera.cs;MinimapOverlay.cs;MinimapRenderer.cs;UnlockMarkers.cs;WorldMapView.cs;WorldMarkers.cs;Movement.cs;NightVision.cs" />
+  </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../../.local/icon-assets/*.rgba" LogicalName="BigWalk.MapIcons.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../.local/icon-assets/*.rgba" LogicalName="BigWalk.MapIcons.%(Filename)%(Extension)" Condition="'$(Edition)' != 'Laser'" />
     <Compile Include="../../shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
     <Reference Include="$(BepInExCore)/BepInEx.Core.dll" Private="false" />
     <Reference Include="$(BepInExCore)/BepInEx.Unity.IL2CPP.dll" Private="false" />
     <Reference Include="$(BepInExCore)/Il2CppInterop.Runtime.dll" Private="false" />
     <Reference Include="$(BepInExCore)/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(BepInExCore)/0Harmony.dll" Private="false" />
     <Reference Include="$(InteropPath)/*.dll" Private="false" />
   </ItemGroup>
-  <Target Name="RequireMapIcons" BeforeTargets="PrepareForBuild">
+  <Target Name="RequireMapIcons" BeforeTargets="PrepareForBuild" Condition="'$(Edition)' != 'Laser'">
     <Error Condition="!Exists('../../.local/icon-assets/selection.rgba')" Text="Map icon assets are missing. Run scripts/Build.ps1 to generate them from assets/map-icons.svg." />
   </Target>
 </Project>

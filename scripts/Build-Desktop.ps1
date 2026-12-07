@@ -1,15 +1,15 @@
 [CmdletBinding()]
-param([switch]$SkipPluginBuild, [string]$OutputDirectory = 'dist')
+param([switch]$SkipPluginBuild, [string]$OutputDirectory = 'dist', [ValidateSet('Full','Laser')][string]$Edition = 'Full')
 . "$PSScriptRoot\Common.ps1"
 $projectRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $projectRoot
 try {
-    if (-not $SkipPluginBuild) { & "$PSScriptRoot\Build.ps1" }
-    & "$PSScriptRoot\Package.ps1"
-    $releaseVersion = Get-BigWalkReleaseVersion
+    if (-not $SkipPluginBuild) { & "$PSScriptRoot\Build.ps1" -Edition $Edition }
+    & "$PSScriptRoot\Package.ps1" -Edition $Edition
+    $releaseVersion = Get-BigWalkReleaseVersion $Edition
     $package = Join-Path $projectRoot "dist\BigWalkAssist-$releaseVersion"
     $payload = Join-Path $projectRoot "dist\BigWalkAssist-$releaseVersion.zip"
-    $outputRoot = Join-Path $projectRoot '.local\desktop-build'
+    $outputRoot = Join-Path $projectRoot ".local\desktop-build-$Edition"
     New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
     $files = @()
     $loader = Join-Path $package 'loader'
@@ -30,6 +30,7 @@ try {
     $exe = Join-Path $releaseOutput "BigWalkAssist-v$releaseVersion.exe"
     $arguments = @('/nologo','/noconfig','/nostdlib+','/target:winexe','/platform:x64','/optimize+','/codepage:65001',
         "/out:$exe", "/win32manifest:$projectRoot\desktop\app.manifest", "/resource:$payload,BigWalk.Payload.zip", "/resource:$manifest,BigWalk.PayloadManifest.json", "/resource:$notices,BigWalk.Notices.txt")
+    if ($Edition -eq 'Laser') { $arguments += '/define:LASER_ONLY' }
     foreach ($assembly in @('mscorlib','System','System.Core','Accessibility','System.Drawing','System.Windows.Forms','System.Web.Extensions','System.IO.Compression','System.IO.Compression.FileSystem')) {
         $arguments += '/reference:' + (Join-Path $frameworkPath "$assembly.dll")
     }

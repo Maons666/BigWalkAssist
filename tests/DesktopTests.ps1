@@ -1,16 +1,17 @@
 [CmdletBinding()]
-param([string]$GamePath, [switch]$CoreOnly)
+param([string]$GamePath, [switch]$CoreOnly, [ValidateSet('Full','Laser')][string]$Edition = 'Full')
 . "$PSScriptRoot\..\scripts\Common.ps1"
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $game = ''
 if (-not $CoreOnly) { $game = Get-BigWalkPath $GamePath; Assert-BigWalkClosed }
-$releaseVersion = Get-BigWalkReleaseVersion
+$releaseVersion = Get-BigWalkReleaseVersion $Edition
 $frameworkPath = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
-$buildRoot = Join-Path $projectRoot '.local\desktop-build'
+$buildRoot = Join-Path $projectRoot ".local\desktop-build-$Edition"
 $testExe = Join-Path $buildRoot 'DesktopTests.exe'
 $payload = Join-Path $projectRoot "dist\BigWalkAssist-$releaseVersion.zip"
 $arguments = @('/nologo','/noconfig','/nostdlib+','/target:exe','/platform:x64','/optimize+','/codepage:65001','/main:BigWalk.Desktop.DesktopTests',
     "/out:$testExe", "/resource:$payload,BigWalk.Payload.zip", "/resource:$buildRoot\payload-manifest.json,BigWalk.PayloadManifest.json", "/resource:$buildRoot\notices.txt,BigWalk.Notices.txt")
+if ($Edition -eq 'Laser') { $arguments += '/define:LASER_ONLY' }
 foreach ($assembly in @('mscorlib','System','System.Core','Accessibility','System.Drawing','System.Windows.Forms','System.Web.Extensions','System.IO.Compression','System.IO.Compression.FileSystem')) {
     $arguments += '/reference:' + (Join-Path $frameworkPath "$assembly.dll")
 }

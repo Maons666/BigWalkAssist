@@ -18,7 +18,7 @@ public sealed class Plugin : BasePlugin
         Logger = Log;
         Options = new Settings(Config);
         _behaviour = AddComponent<AssistBehaviour>();
-        Log.LogInfo($"{BigWalk.Shared.ReleaseInfo.ProductName} {Version} loaded (map-only edition). M world map / F10 pin. Settings are in the desktop EXE.");
+        Log.LogInfo($"{BigWalk.Shared.ReleaseInfo.ProductName} {Version} loaded ({BigWalk.Shared.ReleaseInfo.Edition}). L pocket laser. Settings are in the desktop EXE.");
     }
 
     public override bool Unload()
