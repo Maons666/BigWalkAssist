@@ -9,14 +9,14 @@ namespace BigWalk.Shared
     public static class ReleaseInfo
     {
 #if LASER_ONLY
-        public const string Version = "0.3.4-laser.1";
-        public const string AssemblyVersion = "0.3.4.1";
+        public const string Version = "0.3.5-laser.1";
+        public const string AssemblyVersion = "0.3.5.1";
         public const string ProductName = "Big Walk Assist · Laser";
         public const string Edition = "laser";
         public const string EditionLabel = "激光笔子版";
 #else
-        public const string Version = "0.3.4";
-        public const string AssemblyVersion = "0.3.4.0";
+        public const string Version = "0.3.5";
+        public const string AssemblyVersion = "0.3.5.0";
         public const string ProductName = "Big Walk Assist";
         public const string Edition = "full";
         public const string EditionLabel = "完整版";

@@ -6,9 +6,9 @@ Big Walk Assist 是主程序。Map 和 Laser 是功能子版，可独立启动 E
 
 | 目录 | 角色 | 当前发行 |
 | --- | --- | --- |
-| `dist/release/full/` | Big Walk Assist 完整版主程序 | `v0.3.4` |
+| `dist/release/full/` | Big Walk Assist 完整版主程序 | `v0.3.5` |
 | `dist/release/map/` | Map 地图子程序 | `v0.3.3-map.1` |
-| `dist/release/laser/` | Laser 激光笔子程序 | `v0.3.4-laser.1` |
+| `dist/release/laser/` | Laser 激光笔子程序 | `v0.3.5-laser.1` |
 
 Map 与 Laser 都是主程序的独立功能子版，目录地位相同。各目录完整保存 EXE、ZIP、EXE 校验文件、`SHA256SUMS.txt` 和第三方声明。整理目录不重新编译、重编号或覆盖已发布文件。Map 当前继续采用 0.3.3 基线。
 
@@ -25,26 +25,26 @@ Map 与 Laser 都是主程序的独立功能子版，目录地位相同。各目
 
 | 发行 | 角色与基线 |
 | --- | --- |
-| `v0.3.4` | 当前完整版主版本：地图、夜视、移动／跳跃、随身激光笔 |
+| `v0.3.5` | 当前完整版主版本：地图、夜视、移动／跳跃、随身激光笔 |
 | `v0.3.3-map.1` | 当前地图子版，基于主版 0.3.3，承接旧命名 0.4.0 的地图功能 |
-| `v0.3.4-laser.1` | 当前激光笔子版，基于主版 0.3.4，只包含激光笔 |
+| `v0.3.5-laser.1` | 当前激光笔子版，基于主版 0.3.5，只包含激光笔 |
 | `v0.3.3` | 历史完整版，保留原发行 |
 | `v0.4.0` | 历史地图版旧编号，保留原标签与附件，发行说明注明迁移关系 |
 
-`v0.3.3-map.2`、`v0.3.4-map.1` 仅为编号示例，尚未发布。纯地图版仍在 0.3.3 基线；不因发布激光笔而改变。已有标签和发行文件不改名、不覆盖；新的编号发布为新的标签和附件。
+`v0.3.3-map.2`、`v0.3.5-map.1` 仅为编号示例，尚未发布。纯地图版仍在 0.3.3 基线；不因发布激光笔而改变。已有标签和发行文件不改名、不覆盖；新的编号发布为新的标签和附件。
 
 ## 文件与元数据
 
 | 项目 | 完整版主程序 | Map 地图子版 | Laser 激光笔子版 |
 | --- | --- | --- | --- |
-| EXE | `BigWalkAssist-v0.3.4.exe` | `BigWalkAssist-v0.3.3-map.1.exe` | `BigWalkAssist-v0.3.4-laser.1.exe` |
-| ZIP | `BigWalkAssist-0.3.4.zip` | `BigWalkAssist-0.3.3-map.1.zip` | `BigWalkAssist-0.3.4-laser.1.zip` |
-| Git 标签 | `v0.3.4` | `v0.3.3-map.1` | `v0.3.4-laser.1` |
-| 展示版本／连接版本 | `0.3.4` | `0.3.3-map.1` | `0.3.4-laser.1` |
-| Windows 数字文件版本 | `0.3.4.0` | `0.3.3.1` | `0.3.4.1` |
+| EXE | `BigWalkAssist-v0.3.5.exe` | `BigWalkAssist-v0.3.3-map.1.exe` | `BigWalkAssist-v0.3.5-laser.1.exe` |
+| ZIP | `BigWalkAssist-0.3.5.zip` | `BigWalkAssist-0.3.3-map.1.zip` | `BigWalkAssist-0.3.5-laser.1.zip` |
+| Git 标签 | `v0.3.5` | `v0.3.3-map.1` | `v0.3.5-laser.1` |
+| 展示版本／连接版本 | `0.3.5` | `0.3.3-map.1` | `0.3.5-laser.1` |
+| Windows 数字文件版本 | `0.3.5.0` | `0.3.3.1` | `0.3.5.1` |
 
 产品名称统一为 Big Walk Assist；地图子版窗口名称为 Big Walk Assist · Map。Windows 文件属性的产品版本保留完整子版编号，数字文件版本第四位用于子版修订号。数字文件版本不能单独作为跨程序类型更新的依据。
 
-激光笔子版名称为 Big Walk Assist · Laser，EXE 为 `BigWalkAssist-v0.3.4-laser.1.exe`，ZIP 为 `BigWalkAssist-0.3.4-laser.1.zip`，数字文件版本为 `0.3.4.1`。完整版相应为 `0.3.4` / `0.3.4.0`。使用 `-Edition Full` 或 `-Edition Laser` 构建，输出目录分开。两个新版的激光笔联网协议兼容，但桌面控制仍要求版本和子版完全一致。
+激光笔子版名称为 Big Walk Assist · Laser，EXE 为 `BigWalkAssist-v0.3.5-laser.1.exe`，ZIP 为 `BigWalkAssist-0.3.5-laser.1.zip`，数字文件版本为 `0.3.5.1`。完整版相应为 `0.3.5` / `0.3.5.0`。使用 `-Edition Full` 或 `-Edition Laser` 构建，输出目录分开。两个新版的激光笔联网协议兼容，但桌面控制仍要求版本和子版完全一致。
 
 构建脚本从 `shared/DesktopProtocol.cs` 的 `ReleaseInfo.Version` 读取完整编号；桌面 EXE、嵌入安装清单、游戏状态和插件注册使用相同编号。程序集数字版本使用 `ReleaseInfo.AssemblyVersion`，游戏项目对应元数据与其保持一致。桌面连接要求完整版本字符串一致。构建及测试需核对文件名、清单和组件版本，避免子版后缀在打包时丢失。

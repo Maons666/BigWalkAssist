@@ -13,15 +13,26 @@ internal sealed class LaserVisual : IDisposable
     internal bool Active => _root && _root!.activeSelf;
     internal GameObject? Root => _root;
 
-    internal static Prop? FindTemplate()
+    internal static Prop? FindTemplate() => FindTemplate(out _);
+
+    internal static Prop? FindTemplate(out string detail)
     {
+        var named = 0; var loaded = 0; var rejected = new HashSet<string>();
         foreach (var prop in Resources.FindObjectsOfTypeAll<Prop>())
         {
-            if (!prop || !prop.kernal || !prop.gameObject.scene.IsValid() || !prop.gameObject.scene.isLoaded ||
-                !prop.name.StartsWith("LaserProp", StringComparison.Ordinal)) continue;
+            if (!prop || !prop.name.StartsWith("LaserProp", StringComparison.Ordinal)) continue;
+            named++;
+            if (!prop.kernal || !prop.gameObject.scene.IsValid() || !prop.gameObject.scene.isLoaded) continue;
+            loaded++;
             var scripts = prop.kernal.GetComponentsInChildren<MonoBehaviour>(true);
-            if (scripts.Length > 0 && scripts.All(s => s && s.TryCast<BeamCaster>() != null)) return prop;
+            // Prop.Awake adds PropKernal to the visual root. It holds a reference
+            // to the original prop and is removed from our inactive clone below.
+            var unsupported = scripts.Where(s => !s || (s.TryCast<BeamCaster>() == null && s.TryCast<PropKernal>() == null)).ToArray();
+            foreach (var script in unsupported) rejected.Add(script ? script.GetIl2CppType().FullName : "missing script");
+            if (unsupported.Length == 0 && prop.kernal.GetComponentsInChildren<BeamCaster>(true).Length == 1)
+            { detail = $"Using {prop.name}; initialized PropKernal is supported."; return prop; }
         }
+        detail = $"Laser templates: named={named}, loaded={loaded}, unsupported=[{string.Join(", ", rejected)}].";
         return null;
     }
 
@@ -37,8 +48,16 @@ internal sealed class LaserVisual : IDisposable
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
             foreach (var collider in model.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+            foreach (var kernal in model.GetComponentsInChildren<PropKernal>(true))
+            {
+                kernal.enabled = false;
+                kernal.prop = null;
+                // Only the owned inactive clone is changed. PropKernal has no
+                // lifecycle callbacks; remove it before any clone is activated.
+                Object.DestroyImmediate(kernal);
+            }
             if (model.GetComponentsInChildren<Prop>(true).Length != 0 || model.GetComponentsInChildren<Rigidbody>(true).Length != 0 ||
-                model.GetComponentsInChildren<Mirror.NetworkIdentity>(true).Length != 0)
+                model.GetComponentsInChildren<Mirror.NetworkIdentity>(true).Length != 0 || model.GetComponentsInChildren<PropKernal>(true).Length != 0)
                 throw new InvalidOperationException("Unexpected gameplay component inside laser visual.");
             var beams = model.GetComponentsInChildren<BeamCaster>(true);
             if (beams.Length != 1) throw new InvalidOperationException("Expected one original laser beam.");

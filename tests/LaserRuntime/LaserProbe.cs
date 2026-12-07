@@ -33,6 +33,7 @@ public sealed class LaserProbe : MonoBehaviour
     private GameObject? _source, _target;
     private Prop? _prop;
     private Transform? _endpoint;
+    private PropKernal? _originalKernal;
     private Vector3 _before;
     private int _step;
     private bool _done;
@@ -54,16 +55,22 @@ public sealed class LaserProbe : MonoBehaviour
                     _source.transform.position = new Vector3(20000, 0, 20000);
                     _prop = _source.AddComponent<Prop>();
                     var model = new GameObject("LaserKernal"); model.transform.SetParent(_source.transform, false); _prop.kernal = model.transform;
+                    // Match the runtime structure created by the game's Prop.Awake.
+                    // A serialized scene-only fixture misses this component and
+                    // previously let the broken BeamCaster-only filter pass.
+                    _originalKernal = model.AddComponent<PropKernal>(); _originalKernal.prop = _prop;
                     var emitter = new GameObject("BeamEmitter"); emitter.transform.SetParent(model.transform, false);
                     var endpoint = new GameObject("Endpoint"); endpoint.transform.SetParent(emitter.transform, false); _endpoint = endpoint.transform;
                     var beam = emitter.AddComponent<BeamCaster>(); beam.placeAtHit = _endpoint; beam.maxDistance = 20; beam.layerMask = 1 << 30;
                     var collider = model.AddComponent<BoxCollider>();
                     _before = _endpoint.position;
                     _target = GameObject.CreatePrimitive(PrimitiveType.Cube); _target.layer = 30; _target.transform.position = _source.transform.position + Vector3.forward * 5;
-                    Check("loaded_template_discovery", LaserVisual.FindTemplate()?.Pointer == _prop.Pointer);
+                    Check("initialized_template_discovery", LaserVisual.FindTemplate()?.Pointer == _prop.Pointer);
                     _visual.Create(_prop);
                     var root = _visual.Root!;
                     Check("visual_only_no_gameplay_components", root.GetComponentsInChildren<Prop>(true).Length == 0 && root.GetComponentsInChildren<Mirror.NetworkIdentity>(true).Length == 0 && root.GetComponentsInChildren<Rigidbody>(true).Length == 0);
+                    Check("cloned_propkernal_removed_before_activation", root.GetComponentsInChildren<PropKernal>(true).Length == 0);
+                    Check("original_propkernal_reference_preserved", _originalKernal && _originalKernal.enabled && _originalKernal.prop.Pointer == _prop.Pointer);
                     Check("cloned_colliders_disabled", root.GetComponentsInChildren<Collider>(true).All(c => !c.enabled) && collider.enabled);
                     Check("endpoint_remapped_into_clone", root.GetComponentInChildren<BeamCaster>().placeAtHit.IsChildOf(root.transform));
                     _visual.Aim(_source.transform.position, _target.transform.position);

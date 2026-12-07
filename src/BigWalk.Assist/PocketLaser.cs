@@ -18,6 +18,7 @@ internal sealed class PocketLaser : IDisposable
     internal string PeerStatus => _peers.Status;
     private Vector3 _target;
     private float _templateAt;
+    private string? _resourceError, _templateDiagnostic;
 
     internal PocketLaser()
     {
@@ -56,12 +57,12 @@ internal sealed class PocketLaser : IDisposable
             else
             {
                 GetTemplate();
-                if (!_template) { Status = "当前场景尚未找到激光笔资源"; notify(Status); return; }
+                if (!_template) { Status = _resourceError = "激光笔模型未就绪，详情已记录到插件日志"; notify(Status); return; }
                 _visual.Create(_template!);
                 notify("激光笔已取出；按 L 或与其他物品互动时收回");
             }
         }
-        Status = Active ? "已取出 · 再按 L 或互动时收回" : "就绪 · 按 L 取出";
+        Status = Active ? "已取出 · 再按 L 或互动时收回" : _resourceError ?? "就绪 · 按 L 取出";
     }
 
     internal void LateUpdate()
@@ -83,7 +84,17 @@ internal sealed class PocketLaser : IDisposable
 
     private Prop? GetTemplate()
     {
-        if (!_template && Time.unscaledTime >= _templateAt) { _templateAt = Time.unscaledTime + 2; _template = LaserVisual.FindTemplate(); }
+        if (!_template && Time.unscaledTime >= _templateAt)
+        {
+            _templateAt = Time.unscaledTime + 2;
+            _template = LaserVisual.FindTemplate(out var diagnostic);
+            if (_template) _resourceError = null;
+            if (diagnostic != _templateDiagnostic)
+            {
+                _templateDiagnostic = diagnostic;
+                if (_template) Plugin.Logger.LogInfo(diagnostic); else Plugin.Logger.LogWarning(diagnostic);
+            }
+        }
         return _template;
     }
 
@@ -92,7 +103,7 @@ internal sealed class PocketLaser : IDisposable
         _visual.Dispose();
         Status = _player ? (_enabled ? "就绪 · 按 L 取出" : "已关闭") : "等待进入房间";
     }
-    internal void Reset() { Recall(); _peers.Reset(); _template = null; _templateAt = 0; _player = null; _camera = null; }
+    internal void Reset() { Recall(); _peers.Reset(); _template = null; _templateAt = 0; _resourceError = _templateDiagnostic = null; _player = null; _camera = null; }
     public void Dispose() { Reset(); _patches.UnpatchSelf(); if (_instance == this) _instance = null; }
 
     private static bool RecallFor(PlayerCharacter? player)

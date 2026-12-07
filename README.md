@@ -1,19 +1,21 @@
 # Big Walk Assist
 
-Windows 单文件游戏助手。**Full v0.3.4 是完整版主程序**，包含大地图、队友位置、夜视、移动／跳跃增强和随身激光笔。**Map v0.3.3-map.1** 与 **Laser v0.3.4-laser.1** 都是主程序的独立功能子版，分别只包含地图辅助、激光笔辅助。三个当前发行均为测试版。
+Windows 单文件游戏助手。**Full v0.3.5 是完整版主程序**，包含大地图、队友位置、夜视、移动／跳跃增强和随身激光笔。**Map v0.3.3-map.1** 与 **Laser v0.3.5-laser.1** 都是主程序的独立功能子版，分别只包含地图辅助、激光笔辅助。三个当前发行均为测试版。
 
 每种程序的 EXE 都内置自己的游戏组件与加载器，负责安装、更新、卸载和功能设置。子版可独立运行，不必同时启动 Full；同一游戏安装只能启用一种组件。地图子版继续使用原有 0.3.3 基线。
 
 本地发行目录统一分为三类：`dist/release/full/` 是完整版主程序，`dist/release/map/` 和 `dist/release/laser/` 分别是地图、激光笔子版。每个目录包含对应的 EXE、ZIP、校验文件与第三方声明。Map 和 Laser 都归属 Big Walk Assist；子版版本号表示所采用的主版基线，不要求每次主版更新都重新发布。
 
-**[下载完整版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.4/BigWalkAssist-v0.3.4.exe)** · **[下载地图子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.3-map.1/BigWalkAssist-v0.3.3-map.1.exe)** · **[下载激光笔子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.4-laser.1/BigWalkAssist-v0.3.4-laser.1.exe)**
+**[下载完整版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.5/BigWalkAssist-v0.3.5.exe)** · **[下载地图子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.3-map.1/BigWalkAssist-v0.3.3-map.1.exe)** · **[下载激光笔子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.5-laser.1/BigWalkAssist-v0.3.5-laser.1.exe)**
 
 ## 随身激光笔
+
+**0.3.5 修复了 0.3.4 的“当前场景尚未找到激光笔资源”误报。** 原因是旧版未识别游戏初始化时添加的模型组件；不需要随身携带原版激光笔。完整版与 Laser 子版均已修复。
 
 - 空手时按 **L** 取出，再按 **L** 收回；拾取物品、互动机关、抱起队友、进入菜单或离开房间时自动收回。
 - 手中已有物品时不替换或丢弃该物品，提示先放下。桌面 EXE 可停用功能或立即收回。
 - 使用游戏当前场景中的原版激光笔外观与光束组件，生成仅由助手管理的临时对象。收回时销毁，不落地、不占用或搬走场景中的原有激光笔、不写入存档。
-- **Steam 队友双方均须安装 v0.3.4 完整版或 v0.3.4-laser.1 子版，才能互相看到临时激光笔及光束。** 未安装者看不见；不支持与主机平台玩家同步。两种新版使用同一激光笔协议。
+- **Steam 队友双方均须安装 v0.3.5 完整版或 v0.3.5-laser.1 子版，才能互相看到临时激光笔及光束。** 未安装者看不见；不支持与主机平台玩家同步。两种新版使用同一激光笔协议。
 - 同步使用独立的 Steam 消息频道，仅接受当前房间玩家；断线时清除远端显示。不会注册或发送自定义 Mirror 游戏消息，也不会修改房间名称、密码或原版道具所有权。
 - 当前版本仍需在真实房间验收原版模型握持位置、互动覆盖和双机光束同步，具体已测项目见 [验证记录](VALIDATION.md)。
 
@@ -21,11 +23,11 @@ Windows 单文件游戏助手。**Full v0.3.4 是完整版主程序**，包含�
 
 | 程序 | 编号示例 | 含义 |
 | --- | --- | --- |
-| 完整版主程序 | `v0.3.4` | 当前主版本号，不加功能后缀 |
+| 完整版主程序 | `v0.3.5` | 当前主版本号，不加功能后缀 |
 | 地图子版 | `v0.3.3-map.1` | 基于主版 0.3.3 的地图子版，第 1 次发行 |
-| 激光笔子版 | `v0.3.4-laser.1` | 基于主版 0.3.4，只包含激光笔，第 1 次发行 |
+| 激光笔子版 | `v0.3.5-laser.1` | 基于主版 0.3.5，只包含激光笔，第 1 次发行 |
 | 地图子版独立修订 | `v0.3.3-map.2` | 主版基线不变，只增加地图子版修订号；示例，尚未发布 |
-| 跟随新主版更新 | `v0.3.4-map.1` | 基于主版 0.3.4 重新发布；示例，尚未发布 |
+| 跟随新主版更新 | `v0.3.5-map.1` | 基于主版 0.3.5 重新发布；示例，尚未发布 |
 
 原 `v0.4.0` 是地图版采用独立编号时的历史发行，保留原标签和附件；现归入 `v0.3.3-map.1` 命名体系。当前分支可构建 Full 和 Laser 两种版本，地图子版源码保留在对应标签。完整规则见 [版本规范](VERSIONING.md)。
 
@@ -61,7 +63,7 @@ Windows 单文件游戏助手。**Full v0.3.4 是完整版主程序**，包含�
 
 ## 使用与更新
 
-1. 关闭游戏与旧版 EXE，打开 `BigWalkAssist-v0.3.4.exe` 或 `BigWalkAssist-v0.3.4-laser.1.exe`。程序自动查找 Steam 游戏目录，也可手动选择 `Big Walk.exe`。
+1. 关闭游戏与旧版 EXE，打开 `BigWalkAssist-v0.3.5.exe` 或 `BigWalkAssist-v0.3.5-laser.1.exe`。程序自动查找 Steam 游戏目录，也可手动选择 `Big Walk.exe`。
 2. 点击“安装 / 更新组件”。安装会将本机已有的 Big Walk Assist 组件替换为所选版本，保留配置与存档。
 3. 点击“从 Steam 启动”，进入房间后空手按 **L** 使用激光笔。所有开关统一在 EXE 中调整。
 

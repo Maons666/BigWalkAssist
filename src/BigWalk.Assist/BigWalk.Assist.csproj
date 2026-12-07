@@ -8,9 +8,9 @@
     <AssemblyName>BigWalk.Assist</AssemblyName>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Edition Condition="'$(Edition)' == ''">Full</Edition>
-    <Version>0.3.4</Version>
-    <AssemblyVersion>0.3.4.0</AssemblyVersion>
-    <FileVersion>0.3.4.0</FileVersion>
+    <Version>0.3.5</Version>
+    <AssemblyVersion>0.3.5.0</AssemblyVersion>
+    <FileVersion>0.3.5.0</FileVersion>
     <OutputPath>bin/$(Edition)/$(Configuration)/</OutputPath>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <BepInExCore Condition="'$(BepInExCore)' == ''">../../.tools/bepinex/BepInEx/core</BepInExCore>
@@ -18,9 +18,9 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Edition)' == 'Laser'">
     <DefineConstants>$(DefineConstants);LASER_ONLY</DefineConstants>
-    <Version>0.3.4-laser.1</Version>
-    <AssemblyVersion>0.3.4.1</AssemblyVersion>
-    <FileVersion>0.3.4.1</FileVersion>
+    <Version>0.3.5-laser.1</Version>
+    <AssemblyVersion>0.3.5.1</AssemblyVersion>
+    <FileVersion>0.3.5.1</FileVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(Edition)' == 'Laser'">
     <Compile Remove="AssistBehaviour.cs;AssistGui.cs;MapIcons.cs;MapMath.cs;MarkerCatalog.cs;MinimapCamera.cs;MinimapOverlay.cs;MinimapRenderer.cs;UnlockMarkers.cs;WorldMapView.cs;WorldMarkers.cs;Movement.cs;NightVision.cs" />
