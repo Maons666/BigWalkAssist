@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$SkipPluginBuild, [string]$OutputDirectory = 'dist', [ValidateSet('Full','Laser')][string]$Edition = 'Full')
+param([switch]$SkipPluginBuild, [string]$OutputDirectory, [ValidateSet('Full','Laser')][string]$Edition = 'Full')
 . "$PSScriptRoot\Common.ps1"
 $projectRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $projectRoot
@@ -25,6 +25,7 @@ try {
     $parts = @('README.md','VERSIONING.md','VALIDATION.md','THIRD-PARTY-NOTICES.md','licenses\BepInEx-LGPL-2.1.txt','licenses\Il2CppInterop-LGPL-3.0.txt') | ForEach-Object { Get-Content -LiteralPath (Join-Path $projectRoot $_) -Raw -Encoding UTF8 }
     [IO.File]::WriteAllText($notices, ($parts -join "`r`n`r`n"), (New-Object Text.UTF8Encoding($false)))
     $frameworkPath = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+    if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = 'dist\release\' + $Edition.ToLowerInvariant() }
     $releaseOutput = if ([IO.Path]::IsPathRooted($OutputDirectory)) { $OutputDirectory } else { Join-Path $projectRoot $OutputDirectory }
     New-Item -ItemType Directory -Path $releaseOutput -Force | Out-Null
     $exe = Join-Path $releaseOutput "BigWalkAssist-v$releaseVersion.exe"
@@ -41,6 +42,14 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Desktop compilation failed.' }
     $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
     "$hash  $([IO.Path]::GetFileName($exe))" | Set-Content -LiteralPath "$exe.sha256" -Encoding ASCII
+    foreach ($source in @($payload, (Join-Path $projectRoot 'THIRD-PARTY-NOTICES.md'))) {
+        $destination = Join-Path $releaseOutput ([IO.Path]::GetFileName($source))
+        if ([IO.Path]::GetFullPath($source) -ne [IO.Path]::GetFullPath($destination)) { Copy-Item -LiteralPath $source -Destination $destination -Force }
+    }
+    $assetNames = @([IO.Path]::GetFileName($exe), [IO.Path]::GetFileName($payload), ([IO.Path]::GetFileName($exe) + '.sha256'), 'THIRD-PARTY-NOTICES.md')
+    $sums = foreach ($name in $assetNames) { $assetHash = (Get-FileHash -LiteralPath (Join-Path $releaseOutput $name) -Algorithm SHA256).Hash; "$assetHash  $name" }
+    [IO.File]::WriteAllLines((Join-Path $releaseOutput 'SHA256SUMS.txt'), $sums, [Text.Encoding]::ASCII)
+    Write-Host "Release directory: $releaseOutput"
     Write-Host "Single-file EXE: $exe"
     Write-Host "Bytes: $((Get-Item -LiteralPath $exe).Length)"
     Write-Host "SHA256: $hash"

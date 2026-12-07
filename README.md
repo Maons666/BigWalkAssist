@@ -1,10 +1,12 @@
 # Big Walk Assist
 
-Windows 单文件游戏助手。**v0.3.4 完整版**包含大地图、队友位置、夜视、移动／跳跃增强和随身激光笔；**v0.3.4-laser.1 激光笔子版**只包含激光笔。EXE 内置游戏组件与加载器，负责安装、更新、卸载和功能设置。这两个发行均为测试版。
+Windows 单文件游戏助手。**Full v0.3.4 是完整版主程序**，包含大地图、队友位置、夜视、移动／跳跃增强和随身激光笔。**Map v0.3.3-map.1** 与 **Laser v0.3.4-laser.1** 都是主程序的独立功能子版，分别只包含地图辅助、激光笔辅助。三个当前发行均为测试版。
 
-已有的纯地图子版 **v0.3.3-map.1** 保留原发行及功能，不随本次更新加入激光笔。子版可独立运行，同一游戏安装只能启用一种组件。
+每种程序的 EXE 都内置自己的游戏组件与加载器，负责安装、更新、卸载和功能设置。子版可独立运行，不必同时启动 Full；同一游戏安装只能启用一种组件。地图子版继续使用原有 0.3.3 基线。
 
-**[下载完整版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.4/BigWalkAssist-v0.3.4.exe)** · **[下载激光笔子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.4-laser.1/BigWalkAssist-v0.3.4-laser.1.exe)** · [地图子版](https://github.com/Maons666/BigWalkAssist/releases/tag/v0.3.3-map.1)
+本地发行目录统一分为三类：`dist/release/full/` 是完整版主程序，`dist/release/map/` 和 `dist/release/laser/` 分别是地图、激光笔子版。每个目录包含对应的 EXE、ZIP、校验文件与第三方声明。Map 和 Laser 都归属 Big Walk Assist；子版版本号表示所采用的主版基线，不要求每次主版更新都重新发布。
+
+**[下载完整版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.4/BigWalkAssist-v0.3.4.exe)** · **[下载地图子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.3-map.1/BigWalkAssist-v0.3.3-map.1.exe)** · **[下载激光笔子版 EXE](https://github.com/Maons666/BigWalkAssist/releases/download/v0.3.4-laser.1/BigWalkAssist-v0.3.4-laser.1.exe)**
 
 ## 随身激光笔
 
@@ -19,10 +21,9 @@ Windows 单文件游戏助手。**v0.3.4 完整版**包含大地图、队友位�
 
 | 程序 | 编号示例 | 含义 |
 | --- | --- | --- |
-| 完整版主程序 | `v0.3.3` | 主版本号，不加功能后缀 |
-| 随身激光笔主版 | `v0.3.4` | 完整版加入随身激光笔 |
-| 激光笔子版 | `v0.3.4-laser.1` | 基于主版 0.3.4，只包含激光笔，第 1 次发行 |
+| 完整版主程序 | `v0.3.4` | 当前主版本号，不加功能后缀 |
 | 地图子版 | `v0.3.3-map.1` | 基于主版 0.3.3 的地图子版，第 1 次发行 |
+| 激光笔子版 | `v0.3.4-laser.1` | 基于主版 0.3.4，只包含激光笔，第 1 次发行 |
 | 地图子版独立修订 | `v0.3.3-map.2` | 主版基线不变，只增加地图子版修订号；示例，尚未发布 |
 | 跟随新主版更新 | `v0.3.4-map.1` | 基于主版 0.3.4 重新发布；示例，尚未发布 |
 
@@ -96,7 +97,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build-Desktop.ps1 
 
 `Prepare.ps1` 将校验过的工具下载到 `.tools`，从本机游戏生成 `.local/interop`。可用 `-GamePath` 或 `BIGWALK_PATH` 指定游戏目录。游戏程序集、元数据和生成引用不包含在仓库或发布包中。普通使用无需 Python 或 .NET SDK；EXE 使用 Windows .NET Framework。
 
-游戏组件在 `src/BigWalk.Assist`，桌面程序在 `desktop`，共享协议在 `shared`。`Build.ps1 -Edition Full|Laser` 编译组件并运行导航、分类、激光笔协议、子版功能隔离和 Unity 兼容性检查；`Build-Desktop.ps1` 打包单文件 EXE 和校验文件。可用 `-OutputDirectory dist\release\full` 或 `dist\release\laser` 分开存放发行文件。
+游戏组件在 `src/BigWalk.Assist`，桌面程序在 `desktop`，共享协议在 `shared`。`Build.ps1 -Edition Full|Laser` 编译组件并运行导航、分类、激光笔协议、子版功能隔离和 Unity 兼容性检查；`Build-Desktop.ps1` 默认按 Edition 输出到 `dist/release/full/` 或 `dist/release/laser/`，同时放入 EXE、ZIP、校验文件和第三方声明。`-OutputDirectory` 可覆盖默认位置。当前 Map 子版使用已发布的 `v0.3.3-map.1` 原始文件，保存在 `dist/release/map/`；其源码保留在同名标签中。
 
 图标原稿在 `assets/map-icons.svg`，没有使用 emoji、图标字体或第三方图标库。`Build-Icons.ps1` 自动生成带抗锯齿与深色描边的 96 像素透明贴图，随组件嵌入。
 
